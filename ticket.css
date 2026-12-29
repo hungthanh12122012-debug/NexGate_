@@ -1,0 +1,297 @@
+#tab-tickets {
+  --tk-bg: #0f172a;
+  --tk-surface: #111827;
+  --tk-surface-2: #1e293b;
+  --tk-border: rgba(148, 163, 184, 0.22);
+  --tk-text: #f8fafc;
+  --tk-muted: #94a3b8;
+  --tk-accent: #38bdf8;
+  --tk-accent-ink: #082f49;
+  --tk-ok: #22c55e;
+  --tk-warn: #f59e0b;
+  --tk-closed: #64748b;
+  color: var(--tk-text);
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+  font-family: inherit;
+}
+
+#tab-tickets h2 {
+  margin: 0 0 16px;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+#ticket-create-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--tk-border);
+  border-radius: 14px;
+  background: var(--tk-surface);
+  box-shadow: 0 10px 25px rgba(2, 6, 23, 0.28);
+}
+
+#ticket-create-form textarea {
+  grid-column: 1 / -1;
+  min-height: 92px;
+  resize: vertical;
+}
+
+#ticket-create-form input,
+#ticket-create-form select,
+#ticket-create-form textarea,
+.ticket-reply-form input,
+.ticket-reply-form select,
+#ticket-search {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--tk-border);
+  border-radius: 10px;
+  background: var(--tk-surface-2);
+  color: var(--tk-text);
+  font: inherit;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+#ticket-create-form input:focus,
+#ticket-create-form select:focus,
+#ticket-create-form textarea:focus,
+.ticket-reply-form input:focus,
+.ticket-reply-form select:focus,
+#ticket-search:focus {
+  border-color: var(--tk-accent);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+}
+
+#ticket-create-form button[type="submit"],
+.ticket-reply-form button[type="submit"] {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--tk-accent);
+  color: var(--tk-accent-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.12s ease, filter 0.15s ease;
+}
+
+#ticket-create-form button[type="submit"] {
+  grid-column: 1 / -1;
+  justify-self: start;
+  min-width: 150px;
+}
+
+#ticket-create-form button[type="submit"]:hover,
+.ticket-reply-form button[type="submit"]:hover {
+  filter: brightness(1.07);
+}
+
+#ticket-create-form button[type="submit"]:active,
+.ticket-reply-form button[type="submit"]:active {
+  transform: translateY(1px);
+}
+
+.ticket-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 18px 0 14px;
+}
+
+.ticket-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+[data-ticket-filter] {
+  padding: 7px 12px;
+  border: 1px solid var(--tk-border);
+  border-radius: 999px;
+  background: var(--tk-surface);
+  color: var(--tk-muted);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+[data-ticket-filter]:hover,
+[data-ticket-filter].is-active {
+  background: var(--tk-surface-2);
+  color: var(--tk-text);
+  border-color: var(--tk-accent);
+}
+
+#ticket-search {
+  flex: 1 1 240px;
+  max-width: 300px;
+}
+
+#ticket-search::-webkit-search-cancel-button {
+  cursor: pointer;
+}
+
+#ticket-list {
+  display: grid;
+  gap: 12px;
+}
+
+.ticket-empty {
+  margin: 0;
+  padding: 24px;
+  text-align: center;
+  color: var(--tk-muted);
+  border: 1px dashed var(--tk-border);
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.ticket-card {
+  padding: 16px;
+  border: 1px solid var(--tk-border);
+  border-radius: 14px;
+  background: var(--tk-surface);
+  box-shadow: 0 8px 20px rgba(2, 6, 23, 0.22);
+}
+
+.ticket-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ticket-card__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ticket-card__id {
+  font-weight: 700;
+  color: var(--tk-accent);
+}
+
+.ticket-card__status {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: rgba(245, 158, 11, 0.16);
+  color: #fde68a;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.ticket-card[data-status="Đang xử lý"] .ticket-card__status {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+.ticket-card[data-status="Đã xử lý"] .ticket-card__status {
+  background: rgba(34, 197, 94, 0.16);
+  color: #86efac;
+  border-color: rgba(34, 197, 94, 0.35);
+}
+
+.ticket-card[data-status="Đã đóng"] .ticket-card__status {
+  background: rgba(100, 116, 139, 0.2);
+  color: #cbd5e1;
+  border-color: rgba(148, 163, 184, 0.3);
+}
+
+.ticket-card__time {
+  font-size: 0.82rem;
+  color: var(--tk-muted);
+}
+
+.ticket-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 8px;
+  font-size: 0.86rem;
+  color: var(--tk-muted);
+}
+
+.ticket-card__message {
+  margin: 12px 0 0;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.ticket-replies {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--tk-border);
+}
+
+.ticket-reply {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border-left: 3px solid var(--tk-muted);
+  background: var(--tk-surface-2);
+}
+
+.ticket-reply--admin {
+  border-left-color: var(--tk-accent);
+}
+
+.ticket-reply__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: var(--tk-muted);
+}
+
+.ticket-reply__body {
+  margin: 6px 0 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+.ticket-reply-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 170px auto;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+@media (max-width: 720px) {
+  #ticket-create-form {
+    grid-template-columns: 1fr;
+  }
+
+  .ticket-toolbar {
+    align-items: stretch;
+  }
+
+  #ticket-search {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  .ticket-reply-form {
+    grid-template-columns: 1fr;
+  }
+}
