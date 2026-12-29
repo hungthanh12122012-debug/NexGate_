@@ -3,103 +3,280 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NexGate Shop</title>
+  <title>NexGate Shop V4.1</title>
   <style>
     :root {
-      --bg: #0b1020;
-      --card: #111827;
-      --border: #1f2937;
-      --text: #f9fafb;
-      --muted: #9ca3af;
-      --accent: #2563eb;
+      --bg: #090c18;
+      --panel: #12172b;
+      --panel-2: #181f38;
+      --border: #263056;
+      --text: #f3f6ff;
+      --muted: #9aa6c7;
+      --primary: #5b4bff;
+      --primary-2: #7c3aed;
+      --danger: #be123c;
+      --ok: #22c55e;
+      --cyan: #22d3ee;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 20px 14px 48px;
-      background: var(--bg);
+      padding: 16px 14px 64px;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(91, 75, 255, 0.16), transparent 45%),
+        var(--bg);
       color: var(--text);
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
     }
-    .wrap { max-width: 780px; margin: 0 auto; display: grid; gap: 16px; }
-    .topbar {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-      padding: 12px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--card);
+    .app-shell { max-width: 540px; margin: 0 auto; display: grid; gap: 14px; }
+    .header-card, .card {
+      background: rgba(18, 23, 43, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      display: grid;
+      gap: 12px;
     }
-    .topbar nav { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-    .ng-nav-link { color: #93c5fd; text-decoration: none; font-weight: 600; }
-    .pill {
-      padding: 4px 10px; border-radius: 999px; font-size: 0.82rem;
-      border: 1px solid #374151; background: #0b1020; color: #e5e7eb;
+    .brand-row { display: flex; align-items: center; gap: 12px; }
+    .logo-box {
+      width: 46px; height: 46px; border-radius: 14px;
+      background: linear-gradient(135deg, #4f46e5, #06b6d4);
+      display: grid; place-items: center; font-size: 1.25rem; font-weight: 700;
+      box-shadow: 0 8px 24px rgba(79, 70, 229, 0.35);
+      flex: 0 0 auto;
     }
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 16px; display: grid; gap: 12px;
+    .brand-title-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand-title { margin: 0; font-size: 1.18rem; font-weight: 800; }
+    .ver-badge {
+      font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      background: rgba(34, 211, 238, 0.14); color: #67e8f9; border: 1px solid rgba(34, 211, 238, 0.35);
     }
-    .row, .grid { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
-    label { display: grid; gap: 6px; font-size: 0.9rem; color: #d1d5db; }
+    .brand-sub { color: var(--muted); font-size: 0.84rem; margin-top: 2px; }
+
+    .nav-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .tab-btn, .nav-link-pill {
+      appearance: none; border: 1px solid transparent; background: transparent;
+      color: #dce4ff; font-weight: 700; font-size: 0.9rem; padding: 8px 13px;
+      border-radius: 12px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff; box-shadow: 0 6px 18px rgba(91, 75, 255, 0.35);
+    }
+    .nav-link-pill { border-color: rgba(245, 158, 11, 0.35); color: #fbbf24; background: rgba(245, 158, 11, 0.08); }
+
+    .action-strip { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .icon-btn {
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+      border-radius: 12px; padding: 8px 11px; font-weight: 700; cursor: pointer;
+    }
+    .pill-tag {
+      border: 1px solid var(--border); background: var(--panel-2); color: #cbd5e1;
+      border-radius: 12px; padding: 8px 12px; font-size: 0.84rem; font-weight: 600;
+    }
+    .logout-btn {
+      border: 0; background: var(--danger); color: #fff;
+      border-radius: 12px; padding: 8px 14px; font-weight: 700; cursor: pointer;
+    }
+    .status-note { font-size: 0.86rem; color: #cbd5e1; line-height: 1.45; }
+    .status-note code { color: #93c5fd; }
+    .status-sub { font-size: 0.82rem; color: var(--muted); }
+
+    .hero {
+      position: relative; overflow: hidden; border-radius: 22px; padding: 20px 18px;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      background:
+        radial-gradient(circle at 80% 15%, rgba(6, 182, 212, 0.25), transparent 50%),
+        linear-gradient(155deg, #17213d 0%, #101629 55%, #0c1020 100%);
+      display: grid; gap: 12px;
+    }
+    .hero-pill {
+      display: inline-flex; align-items: center; gap: 8px; width: fit-content;
+      padding: 8px 14px; border-radius: 999px; font-size: 0.84rem; font-weight: 700;
+      color: #a5f3fc; background: rgba(14, 116, 144, 0.28); border: 1px solid rgba(34, 211, 238, 0.35);
+    }
+    .hero h1 { margin: 0; font-size: 1.55rem; line-height: 1.2; font-weight: 800; }
+    .hero p { margin: 0; color: #b8c4e6; font-size: 0.94rem; line-height: 1.5; }
+
+    .chip-row {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin;
+    }
+    .chip {
+      flex: 0 0 auto; border: 1px solid var(--border); background: var(--panel);
+      color: #e2e8f0; border-radius: 14px; padding: 10px 14px; font-weight: 700; font-size: 0.9rem; cursor: pointer;
+    }
+    .chip.active {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      border-color: transparent; color: #fff;
+    }
+
     input, select, textarea {
-      width: 100%; padding: 10px 12px; border-radius: 8px;
-      border: 1px solid #374151; background: #0b1020; color: var(--text); font: inherit;
+      width: 100%; padding: 12px 14px; border-radius: 14px;
+      border: 1px solid var(--border); background: var(--panel); color: var(--text); font: inherit;
     }
-    button {
-      padding: 10px 16px; border: 0; border-radius: 8px; background: var(--accent);
-      color: #fff; font-weight: 600; cursor: pointer;
+    label { display: grid; gap: 6px; font-size: 0.88rem; color: #cbd5e1; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 460px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .catalog-grid { display: grid; gap: 10px; }
+    .box-item {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; display: grid; gap: 6px;
     }
-    button.secondary { background: #1f2937; border: 1px solid #374151; }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
-    .msg { color: var(--muted); font-size: 0.9rem; margin: 0; }
-    .list { display: grid; gap: 10px; }
-    .item { border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: #0b1020; }
-    .item-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; }
-    .meta { color: var(--muted); font-size: 0.82rem; margin-top: 4px; }
-    .body { margin-top: 8px; white-space: pre-wrap; font-size: 0.93rem; }
-    .reply {
-      margin-top: 10px; padding: 10px; border-left: 3px solid #22c55e;
-      background: #0f172a; border-radius: 6px; font-size: 0.9rem;
+    .btn {
+      border: 0; border-radius: 12px; padding: 10px 14px; font-weight: 700; cursor: pointer;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff;
+    }
+    .btn.secondary { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .muted { color: var(--muted); font-size: 0.86rem; margin: 0; }
+    .tab-pane { display: none; gap: 14px; }
+    .tab-pane.active { display: grid; }
+
+    .ticket-list { display: grid; gap: 10px; }
+    .ticket-item {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px;
+    }
+    .ticket-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
+    .ticket-meta { color: var(--muted); font-size: 0.8rem; margin-top: 4px; }
+    .ticket-body { margin-top: 8px; white-space: pre-wrap; font-size: 0.92rem; }
+    .ticket-reply {
+      margin-top: 10px; padding: 10px; border-left: 3px solid var(--ok);
+      background: rgba(15, 23, 42, 0.85); border-radius: 8px; font-size: 0.88rem;
     }
   </style>
 </head>
 <body>
-  <main class="wrap">
-    <header class="topbar">
-      <nav>
-        <strong>NexGate Shop</strong>
-        <a href="./ticket.html" class="ng-nav-link">Ticket hỗ trợ</a>
-        <a href="./admin-tickets.html" class="ng-nav-link">Admin</a>
+  <div class="app-shell">
+    <header class="header-card">
+      <div class="brand-row">
+        <div class="logo-box" aria-hidden="true">🎮</div>
+        <div>
+          <div class="brand-title-wrap">
+            <h1 class="brand-title">NexGate Shop</h1>
+            <span class="ver-badge">V4.1</span>
+          </div>
+          <div class="brand-sub">Firebase nexgate-3e554 • Ticket &amp; Hỗ trợ</div>
+        </div>
+      </div>
+
+      <nav class="nav-pills" aria-label="Điều hướng chính">
+        <button type="button" class="tab-btn active" data-tab="shop">Cửa hàng</button>
+        <button type="button" class="tab-btn" data-tab="topup">Nạp thẻ</button>
+        <button type="button" class="tab-btn" data-tab="orders">Đơn hàng</button>
+        <button type="button" class="tab-btn" data-tab="account">Tài khoản</button>
+        <a href="./admin-tickets.html" class="nav-link-pill">🛡 Admin</a>
+        <a href="./ticket.html" class="nav-link-pill">🎫 Ticket</a>
       </nav>
-      <span id="ng-auth-pill" class="pill">Chưa đăng nhập</span>
+
+      <div class="action-strip">
+        <button type="button" id="ng-sound-btn" class="icon-btn" title="Âm thanh">🔊</button>
+        <span id="ng-auth-pill" class="pill-tag">Chưa đăng nhập</span>
+        <button type="button" id="ng-logout-btn" class="logout-btn" style="display:none;">Thoát</button>
+      </div>
+
+      <div class="status-note">
+        Hệ thống đang dùng Firebase <code>nexgate-3e554</code> (số dư chỉ đọc, quyền admin qua Custom Claims).
+      </div>
+      <div id="ng-profile-info" class="status-sub">Chưa cấu hình apiKey / appId trong window.NEXGATE_FIREBASE_CONFIG.</div>
     </header>
 
-    <section class="card">
-      <form id="ng-auth-form" class="grid-2">
-        <label>
-          Email
-          <input id="ng-email" type="email" autocomplete="email" required placeholder="name@example.com" />
-        </label>
-        <label>
-          Mật khẩu
-          <input id="ng-password" type="password" autocomplete="current-password" required placeholder="••••••••" />
-        </label>
-        <div class="row" style="grid-column: 1 / -1;">
-          <button type="submit" id="ng-login-btn">Đăng nhập</button>
-          <button type="button" id="ng-logout-btn" class="secondary" style="display:none;">Đăng xuất</button>
-          <span id="ng-profile-info" class="msg"></span>
-          <span id="ng-auth-msg" class="msg"></span>
-        </div>
-      </form>
+    <!-- TAB CỬA HÀNG -->
+    <section id="pane-shop" class="tab-pane active">
+      <div class="hero">
+        <div class="hero-pill">✦ Giao tự động • Nhật ký số dư • Hỗ trợ Ticket</div>
+        <h2>Kho Vật Phẩm &amp; Tài Khoản NexGate Shop</h2>
+        <p>Chọn game, lọc theo giá hoặc tình trạng kho, gửi ticket khiếu nại theo mã đơn và xem phản hồi trực tiếp.</p>
+      </div>
 
-      <div class="row">
-        <span class="msg">Đơn nhanh:</span>
-        <button type="button" class="secondary ng-claim-btn" data-order="NG-001">Khiếu nại NG-001</button>
-        <a href="./ticket.html?order=NG-001" class="ng-nav-link">Mở trang riêng</a>
+      <div class="chip-row" id="ng-game-chips">
+        <button type="button" class="chip active" data-game="all">Tất cả game</button>
+        <button type="button" class="chip" data-game="Roblox">Roblox</button>
+        <button type="button" class="chip" data-game="Liên Quân">Liên Quân</button>
+        <button type="button" class="chip" data-game="Genshin">Genshin</button>
+      </div>
+
+      <input id="ng-search" type="search" placeholder="🔍 Tìm vật phẩm, acc game..." />
+
+      <select id="ng-category-filter" aria-label="Lọc danh mục">
+        <option value="all">Tất cả danh mục</option>
+        <option value="account">Tài khoản</option>
+        <option value="item">Vật phẩm</option>
+        <option value="service">Dịch vụ</option>
+      </select>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <strong>Danh mục</strong>
+          <span id="ng-status-text" class="muted">Sẵn sàng</span>
+        </div>
+        <div id="ng-catalog" class="catalog-grid">
+          <article class="box-item" data-game="Roblox" data-cat="item">
+            <strong>Gói tiêu chuẩn</strong>
+            <p class="muted">Đồng bộ qua app.js</p>
+            <button type="button" class="btn secondary ng-detail-btn" data-sku="STD-01">Chọn STD-01</button>
+          </article>
+        </div>
       </div>
     </section>
 
+    <!-- TAB NẠP THẺ -->
+    <section id="pane-topup" class="tab-pane">
+      <div class="card">
+        <strong>Nạp tiền &amp; Đối soát</strong>
+        <p class="muted">Việc cộng số dư được khóa ở phía server/Rules; số dư hiển thị ở khu tài khoản chỉ mang tính chất đọc.</p>
+        <div class="row">
+          <button type="button" class="btn secondary ng-claim-btn" data-order="TOPUP-CHECK">Báo lỗi nạp qua Ticket</button>
+          <a href="./ticket.html?order=TOPUP-CHECK" class="nav-link-pill">Mở trang Ticket riêng</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB ĐƠN HÀNG -->
+    <section id="pane-orders" class="tab-pane">
+      <div class="card">
+        <strong>Đơn hàng gần đây</strong>
+        <div class="box-item">
+          <strong>Đơn #NG-001</strong>
+          <p class="muted">Trạng thái: Đã giao</p>
+          <div class="row">
+            <button type="button" class="btn secondary ng-claim-btn" data-order="NG-001">Khiếu nại NG-001</button>
+            <a href="./ticket.html?order=NG-001" class="nav-link-pill">Trang riêng</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB TÀI KHOẢN -->
+    <section id="pane-account" class="tab-pane">
+      <div class="card">
+        <strong>Đăng nhập tài khoản</strong>
+        <form id="ng-auth-form" style="display:grid;gap:10px;">
+          <label>
+            Email
+            <input id="ng-email" type="email" autocomplete="email" required placeholder="name@example.com" />
+          </label>
+          <label>
+            Mật khẩu
+            <input id="ng-password" type="password" autocomplete="current-password" required placeholder="••••••••" />
+          </label>
+          <div class="row">
+            <button type="submit" id="ng-login-btn" class="btn">Đăng nhập</button>
+            <span id="ng-auth-msg" class="muted"></span>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- KHU TICKET (GIỮ NGUYÊN MỌI TÍNH NĂNG) -->
     <section id="nexgate-tickets" class="card">
-      <h1 style="margin:0;font-size:1.25rem;">Gửi Ticket Hỗ Trợ</h1>
-      <form id="ng-ticket-form" style="display:grid;gap:12px;">
+      <div class="row" style="justify-content:space-between;">
+        <strong>Gửi Ticket Hỗ Trợ</strong>
+        <a href="./ticket.html" class="nav-link-pill">Mở rộng</a>
+      </div>
+
+      <form id="ng-ticket-form" style="display:grid;gap:10px;">
         <div class="grid-2">
           <label>
             Chủ đề
@@ -132,20 +309,20 @@
 
         <label>
           Nội dung
-          <textarea name="message" rows="4" maxlength="2000" required placeholder="Mô tả chi tiết để hỗ trợ nhanh..."></textarea>
+          <textarea name="message" rows="4" maxlength="2000" required placeholder="Mô tả chi tiết..."></textarea>
         </label>
 
         <div class="row">
-          <button id="ng-ticket-submit" type="submit" disabled>Gửi ticket</button>
-          <span id="ng-ticket-feedback" class="msg"></span>
+          <button id="ng-ticket-submit" type="submit" class="btn" disabled>Gửi ticket</button>
+          <span id="ng-ticket-feedback" class="muted"></span>
         </div>
       </form>
     </section>
 
     <section class="card">
-      <div class="topbar" style="padding:0;border:0;background:transparent;">
-        <h2 style="margin:0;font-size:1.1rem;">Ticket của bạn</h2>
-        <select id="ng-ticket-filter" style="width:auto;min-width:170px;" aria-label="Lọc trạng thái">
+      <div class="row" style="justify-content:space-between;">
+        <strong>Ticket của bạn</strong>
+        <select id="ng-ticket-filter" style="width:auto;min-width:165px;" aria-label="Lọc trạng thái">
           <option value="all">Tất cả trạng thái</option>
           <option value="open">Đang mở</option>
           <option value="in_progress">Đang xử lý</option>
@@ -153,9 +330,9 @@
           <option value="closed">Đã đóng</option>
         </select>
       </div>
-      <div id="ng-ticket-list" class="list"></div>
+      <div id="ng-ticket-list" class="ticket-list"></div>
     </section>
-  </main>
+  </div>
 
   <script>
     window.NEXGATE_FIREBASE_CONFIG = {
@@ -178,6 +355,47 @@
     const app = getApps().length ? getApps()[0] : initializeApp(window.NEXGATE_FIREBASE_CONFIG);
     const auth = getAuth(app);
     const db = getFirestore(app);
+
+    // Chuyển tab giao diện kiểu V4.1
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(`pane-${btn.dataset.tab}`)?.classList.add('active');
+      });
+    });
+
+    // Chip game & tìm kiếm danh mục
+    let activeGame = 'all';
+    const applyCatalogFilter = () => {
+      const qText = (document.getElementById('ng-search')?.value || '').trim().toLowerCase();
+      const cat = document.getElementById('ng-category-filter')?.value || 'all';
+      document.querySelectorAll('#ng-catalog .box-item').forEach((card) => {
+        const matchGame = activeGame === 'all' || card.dataset.game === activeGame;
+        const matchCat = cat === 'all' || card.dataset.cat === cat;
+        const matchText = !qText || card.textContent.toLowerCase().includes(qText);
+        card.style.display = (matchGame && matchCat && matchText) ? 'grid' : 'none';
+      });
+    };
+    document.querySelectorAll('#ng-game-chips .chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('#ng-game-chips .chip').forEach((c) => c.classList.remove('active'));
+        chip.classList.add('active');
+        activeGame = chip.dataset.game;
+        applyCatalogFilter();
+      });
+    });
+    document.getElementById('ng-search')?.addEventListener('input', applyCatalogFilter);
+    document.getElementById('ng-category-filter')?.addEventListener('change', applyCatalogFilter);
+
+    // Nút âm thanh giữ trạng thái
+    let soundOn = true;
+    const soundBtn = document.getElementById('ng-sound-btn');
+    soundBtn.addEventListener('click', () => {
+      soundOn = !soundOn;
+      soundBtn.textContent = soundOn ? '🔊' : '🔇';
+    });
 
     const authPill = document.getElementById('ng-auth-pill');
     const authForm = document.getElementById('ng-auth-form');
@@ -230,7 +448,7 @@
 
     function renderTickets() {
       if (!currentUser) {
-        listEl.innerHTML = '<div class="msg">Hãy đăng nhập để gửi và xem ticket.</div>';
+        listEl.innerHTML = '<div class="muted">Hãy đăng nhập ở tab Tài khoản để gửi và xem ticket.</div>';
         return;
       }
       const selected = filterEl.value;
@@ -239,7 +457,7 @@
         : latestDocs.filter((d) => (d.data().status || 'open') === selected);
 
       if (!rows.length) {
-        listEl.innerHTML = '<div class="msg">Không có ticket nào khớp bộ lọc.</div>';
+        listEl.innerHTML = '<div class="muted">Không có ticket nào khớp bộ lọc.</div>';
         return;
       }
 
@@ -248,14 +466,14 @@
         const st = STATUS_LABEL[d.status] || d.status || 'open';
         const time = d.createdAt?.toDate ? d.createdAt.toDate().toLocaleString('vi-VN') : 'Đang lưu…';
         return `
-          <article class="item">
-            <div class="item-top">
+          <article class="ticket-item">
+            <div class="ticket-top">
               <span>${esc(d.subject)}</span>
               <span>${esc(st)}</span>
             </div>
-            <div class="meta">Mã: ${esc(docSnap.id.slice(0, 8))} · ${esc(d.category)} · ${esc(d.priority)} · ${esc(time)}${d.orderCode ? ` · Đơn: ${esc(d.orderCode)}` : ''}</div>
-            <div class="body">${esc(d.message)}</div>
-            ${d.reply ? `<div class="reply"><strong>Phản hồi:</strong> ${esc(d.reply)}</div>` : ''}
+            <div class="ticket-meta">Mã: ${esc(docSnap.id.slice(0, 8))} · ${esc(d.category)} · ${esc(d.priority)} · ${esc(time)}${d.orderCode ? ` · Đơn: ${esc(d.orderCode)}` : ''}</div>
+            <div class="ticket-body">${esc(d.message)}</div>
+            ${d.reply ? `<div class="ticket-reply"><strong>Phản hồi:</strong> ${esc(d.reply)}</div>` : ''}
           </article>
         `;
       }).join('');
@@ -288,7 +506,7 @@
       if (!user) {
         authPill.textContent = 'Chưa đăng nhập';
         logoutBtn.style.display = 'none';
-        profileInfo.textContent = '';
+        profileInfo.textContent = 'Chưa đăng nhập — mở tab Tài khoản để đăng nhập.';
         submitBtn.disabled = true;
         renderTickets();
         return;
@@ -301,9 +519,9 @@
       try {
         const snap = await getDoc(doc(db, 'users', user.uid));
         const bal = snap.exists() ? (snap.data().balance ?? 0) : 0;
-        profileInfo.textContent = `Số dư (chỉ đọc): ${bal}`;
+        profileInfo.textContent = `Tài khoản: ${user.email || user.uid} • Số dư (chỉ đọc): ${bal}`;
       } catch {
-        profileInfo.textContent = 'Số dư: không đọc được';
+        profileInfo.textContent = `Tài khoản: ${user.email || user.uid} • Số dư: không đọc được`;
       }
 
       const q = query(
@@ -315,7 +533,7 @@
         latestDocs = snap.docs;
         renderTickets();
       }, (err) => {
-        listEl.innerHTML = `<div class="msg">Lỗi tải ticket: ${esc(err.message)}</div>`;
+        listEl.innerHTML = `<div class="muted">Lỗi tải ticket: ${esc(err.message)}</div>`;
       });
     });
 
