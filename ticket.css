@@ -1,32 +1,39 @@
-/* NexGate Shop — Hỗ trợ & Ticket (Dark Glass UI) */
-:where(#tab-tickets, #view-ticket, .ticket-view, [data-view="ticket"]) {
+/* NexGate Shop — Tickets Stylesheet */
+:root {
   --tk-bg: #020617;
-  --tk-surface: rgba(15, 23, 42, 0.92);
-  --tk-surface-elev: rgba(30, 41, 59, 0.65);
-  --tk-border: rgba(148, 163, 184, 0.18);
-  --tk-border-strong: rgba(99, 102, 241, 0.65);
+  --tk-surface: rgba(15, 23, 42, 0.94);
+  --tk-surface-alt: #060d1f;
+  --tk-border: rgba(148, 163, 184, 0.2);
+  --tk-border-focus: #6366f1;
   --tk-text: #f8fafc;
   --tk-muted: #94a3b8;
   --tk-cyan: #22d3ee;
-  --tk-indigo: #6366f1;
+  --tk-indigo: #4f46e5;
+  --tk-radius: 16px;
+}
 
+#tab-tickets,
+.ticket-view {
   max-width: 1024px;
   margin: 0 auto;
-  padding: 4px 0 24px;
   color: var(--tk-text);
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   color-scheme: dark;
 }
 
-:where(#tab-tickets, #view-ticket, .ticket-view, [data-view="ticket"]) *,
-:where(#tab-tickets, #view-ticket, .ticket-view, [data-view="ticket"]) *::before,
-:where(#tab-tickets, #view-ticket, .ticket-view, [data-view="ticket"]) *::after {
+#tab-tickets *,
+#tab-tickets *::before,
+#tab-tickets *::after,
+.ticket-view *,
+.ticket-view *::before,
+.ticket-view *::after {
   box-sizing: border-box;
   min-width: 0;
 }
 
-:where(#tab-tickets, #view-ticket, .ticket-view, [data-view="ticket"]) h2 {
-  margin: 0 0 14px;
+#tab-tickets h2,
+.ticket-view h2 {
+  margin: 0 0 16px;
   font-size: 1.35rem;
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -39,66 +46,66 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   padding: 18px;
-  border-radius: 18px;
+  border-radius: var(--tk-radius);
   border: 1px solid var(--tk-border);
   background:
-    radial-gradient(600px circle at 0% 0%, rgba(34, 211, 238, 0.08), transparent 45%),
-    radial-gradient(600px circle at 100% 0%, rgba(99, 102, 241, 0.12), transparent 45%),
+    radial-gradient(560px circle at 0% 0%, rgba(34, 211, 238, 0.08), transparent 45%),
+    radial-gradient(560px circle at 100% 0%, rgba(99, 102, 241, 0.14), transparent 45%),
     var(--tk-surface);
-  backdrop-filter: blur(12px);
   box-shadow: 0 16px 36px rgba(2, 6, 23, 0.55);
 }
 
 #ticket-create-form textarea {
   grid-column: 1 / -1;
-  min-height: 120px;
+  min-height: 116px;
   resize: vertical;
 }
 
-/* Ép nền tối cho mọi input/select/textarea trong khu ticket */
-:where(#tab-tickets, #view-ticket, .ticket-view, [data-view="ticket"])
-  :is(input, select, textarea) {
+/* Controls: input, select, textarea */
+#tab-tickets :is(input, select, textarea),
+.ticket-view :is(input, select, textarea) {
   width: 100%;
   max-width: 100%;
   padding: 11px 14px;
   border-radius: 12px;
-  border: 1px solid rgba(148, 163, 184, 0.25);
-  background-color: #050b1a !important;
-  color: #f1f5f9 !important;
+  border: 1px solid #334155;
+  background-color: var(--tk-surface-alt);
+  color: var(--tk-text);
   font-family: inherit;
   font-size: 0.9rem;
   line-height: 1.45;
   outline: none;
   appearance: none;
   -webkit-appearance: none;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
 
-:where(#tab-tickets, #view-ticket, .ticket-view, [data-view="ticket"]) select {
+#tab-tickets select,
+.ticket-view select {
   padding-right: 36px;
   background-image:
     linear-gradient(45deg, transparent 50%, #94a3b8 50%),
-    linear-gradient(135deg, #94a3b8 50%, transparent 50%) !important;
+    linear-gradient(135deg, #94a3b8 50%, transparent 50%);
   background-position:
     calc(100% - 17px) calc(50% - 2px),
-    calc(100% - 12px) calc(50% - 2px) !important;
-  background-size: 5px 5px, 5px 5px !important;
-  background-repeat: no-repeat !important;
+    calc(100% - 12px) calc(50% - 2px);
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
 }
 
-:where(#tab-tickets, #view-ticket, .ticket-view, [data-view="ticket"])
-  :is(input, select, textarea)::placeholder {
-  color: #64748b !important;
+#tab-tickets :is(input, select, textarea)::placeholder,
+.ticket-view :is(input, select, textarea)::placeholder {
+  color: #64748b;
 }
 
-:where(#tab-tickets, #view-ticket, .ticket-view, [data-view="ticket"])
-  :is(input, select, textarea):focus {
-  border-color: var(--tk-border-strong);
-  background-color: #081229 !important;
+#tab-tickets :is(input, select, textarea):focus,
+.ticket-view :is(input, select, textarea):focus {
+  border-color: var(--tk-border-focus);
+  background-color: #09142e;
   box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.24);
 }
 
-/* Nút gửi ticket & gửi phản hồi */
+/* Nút gửi */
 #ticket-create-form button[type="submit"],
 .ticket-reply-form button[type="submit"] {
   display: inline-flex;
@@ -108,20 +115,21 @@
   padding: 11px 18px;
   border: 0;
   border-radius: 12px;
-  background: linear-gradient(135deg, #4f46e5, #06b6d4);
+  background: linear-gradient(135deg, var(--tk-indigo), #06b6d4);
   color: #ffffff;
-  font-size: 0.88rem;
+  font-family: inherit;
+  font-size: 0.875rem;
   font-weight: 700;
-  cursor: pointer;
   white-space: nowrap;
+  cursor: pointer;
   box-shadow: 0 8px 20px rgba(79, 70, 229, 0.32);
-  transition: transform 0.12s ease, filter 0.15s ease;
+  transition: filter 0.15s ease, transform 0.1s ease;
 }
 
 #ticket-create-form button[type="submit"] {
   grid-column: 1 / -1;
   justify-self: flex-end;
-  min-width: 164px;
+  min-width: 160px;
 }
 
 #ticket-create-form button[type="submit"]:hover,
@@ -134,7 +142,7 @@
   transform: translateY(1px);
 }
 
-/* Thanh lọc + tìm kiếm */
+/* Toolbar lọc & tìm kiếm */
 .ticket-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -143,10 +151,9 @@
   gap: 10px;
   margin: 18px 0 14px;
   padding: 10px 12px;
-  border-radius: 16px;
+  border-radius: var(--tk-radius);
   border: 1px solid var(--tk-border);
-  background: rgba(15, 23, 42, 0.78);
-  backdrop-filter: blur(10px);
+  background: rgba(15, 23, 42, 0.82);
 }
 
 .ticket-filters {
@@ -158,18 +165,19 @@
 [data-ticket-filter] {
   padding: 7px 13px;
   border-radius: 999px;
-  border: 1px solid rgba(148, 163, 184, 0.22);
+  border: 1px solid #334155;
   background: #0b1326;
   color: #cbd5e1;
-  font-size: 0.8rem;
+  font-family: inherit;
+  font-size: 0.8125rem;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 }
 
 [data-ticket-filter]:hover {
-  border-color: rgba(148, 163, 184, 0.45);
+  border-color: #475569;
   color: #ffffff;
 }
 
@@ -195,16 +203,16 @@
   margin: 0;
   padding: 28px 18px;
   text-align: center;
-  color: var(--tk-muted);
-  font-size: 0.88rem;
-  border-radius: 16px;
-  border: 1px dashed rgba(148, 163, 184, 0.28);
+  border-radius: var(--tk-radius);
+  border: 1px dashed #334155;
   background: rgba(15, 23, 42, 0.55);
+  color: var(--tk-muted);
+  font-size: 0.875rem;
 }
 
 .ticket-card {
   padding: 16px 18px;
-  border-radius: 16px;
+  border-radius: var(--tk-radius);
   border: 1px solid var(--tk-border);
   background: var(--tk-surface);
   box-shadow: 0 10px 24px rgba(2, 6, 23, 0.35);
@@ -233,7 +241,7 @@
 .ticket-card__status {
   padding: 3px 10px;
   border-radius: 999px;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 700;
   background: rgba(245, 158, 11, 0.16);
   color: #fcd34d;
@@ -268,7 +276,7 @@
   flex-wrap: wrap;
   gap: 6px 14px;
   margin-top: 10px;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   color: var(--tk-muted);
 }
 
@@ -280,6 +288,7 @@
   overflow-wrap: anywhere;
 }
 
+/* Phản hồi */
 .ticket-replies {
   display: grid;
   gap: 8px;
@@ -292,7 +301,7 @@
   padding: 10px 12px;
   border-radius: 12px;
   border-left: 3px solid #64748b;
-  background: #050b1a;
+  background: var(--tk-surface-alt);
 }
 
 .ticket-reply--admin {
@@ -310,7 +319,7 @@
 
 .ticket-reply__body {
   margin: 6px 0 0;
-  font-size: 0.87rem;
+  font-size: 0.875rem;
   line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -327,7 +336,6 @@
   #ticket-create-form {
     grid-template-columns: 1fr;
     padding: 14px;
-    border-radius: 16px;
   }
 
   #ticket-create-form button[type="submit"],
