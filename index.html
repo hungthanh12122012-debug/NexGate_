@@ -16,6 +16,7 @@
     }
     .toast-enter { animation: toastIn 0.22s ease-out forwards; }
   </style>
+  <link rel="stylesheet" href="./tickets.css" />
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
   <div id="toast-container" class="fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-3 sm:px-0"></div>
@@ -47,6 +48,7 @@
           <i data-lucide="shield" class="w-4 h-4"></i> Admin
           <span id="admin-badge" class="hidden px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-500 text-white">0</span>
         </button>
+        <button type="button" id="nav-tickets" data-tab="tickets" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-cyan-300 hover:bg-slate-800 transition">Ticket</button>
       </nav>
 
       <div class="flex items-center gap-2">
@@ -339,6 +341,40 @@
         </div>
       </div>
     </section>
+
+    <section id="tab-tickets" class="hidden space-y-6" data-panel="tickets">
+      <h2>Hỗ trợ &amp; Ticket</h2>
+
+      <form id="ticket-create-form">
+        <input type="text" id="ticket-order-ref" placeholder="Mã đơn / Seri thẻ (nếu có)" />
+        <select id="ticket-category">
+          <option value="order">Lỗi đơn hàng / mã acc</option>
+          <option value="card">Nạp thẻ chậm duyệt / sai mệnh giá</option>
+          <option value="balance">Kiểm tra số dư</option>
+          <option value="other">Khác</option>
+        </select>
+        <textarea id="ticket-message" rows="3" required placeholder="Mô tả chi tiết vấn đề..."></textarea>
+        <button type="submit">Gửi ticket</button>
+      </form>
+
+      <div class="ticket-toolbar">
+        <div class="ticket-filters" role="group" aria-label="Lọc trạng thái ticket">
+          <button type="button" class="is-active" data-ticket-filter="ALL">Tất cả</button>
+          <button type="button" data-ticket-filter="Chờ xử lý">Chờ xử lý</button>
+          <button type="button" data-ticket-filter="Đang xử lý">Đang xử lý</button>
+          <button type="button" data-ticket-filter="Đã xử lý">Đã xử lý</button>
+          <button type="button" data-ticket-filter="Đã đóng">Đã đóng</button>
+        </div>
+        <input
+          type="search"
+          id="ticket-search"
+          placeholder="Tìm mã TK, đơn, seri, nội dung..."
+          aria-label="Tìm kiếm ticket"
+        />
+      </div>
+
+      <div id="ticket-list"></div>
+    </section>
   </main>
 
   <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
@@ -417,5 +453,34 @@
   </div>
 
   <script type="module" src="./app.js?v=4.1.2"></script>
+  <script src="./tickets.js" defer></script>
+  <script>
+    (() => {
+      const ticketBtn = document.getElementById("nav-tickets");
+      const ticketPanel = document.getElementById("tab-tickets");
+      const mainViews = Array.from(document.querySelectorAll('main > section[id^="view-"]'));
+      if (!ticketBtn || !ticketPanel) return;
+
+      function setTicketActive(active) {
+        ticketPanel.classList.toggle("hidden", !active);
+        ticketBtn.classList.toggle("bg-cyan-600", active);
+        ticketBtn.classList.toggle("text-white", active);
+        ticketBtn.classList.toggle("text-cyan-300", !active);
+      }
+
+      ticketBtn.addEventListener("click", () => {
+        mainViews.forEach((view) => view.classList.add("hidden"));
+        document.querySelectorAll('header nav button[id^="nav-"]').forEach((btn) => {
+          if (btn === ticketBtn) return;
+          btn.classList.remove("bg-indigo-600", "text-white");
+        });
+        setTicketActive(true);
+      });
+
+      document.querySelectorAll('header nav button[id^="nav-"]:not(#nav-tickets)').forEach((btn) => {
+        btn.addEventListener("click", () => setTicketActive(false));
+      });
+    })();
+  </script>
 </body>
 </html>
