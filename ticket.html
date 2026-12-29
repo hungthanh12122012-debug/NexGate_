@@ -35,6 +35,10 @@
       background: var(--card); border: 1px solid var(--border); border-radius: 12px;
       padding: 16px; display: grid; gap: 12px;
     }
+    .list-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .list-head select { width: auto; min-width: 170px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
     label { display: grid; gap: 6px; font-size: 0.9rem; color: #d1d5db; }
     input, select, textarea {
@@ -114,7 +118,17 @@
     </section>
 
     <section class="card">
-      <h2 style="margin:0;font-size:1.1rem;">Ticket của bạn</h2>
+      <!-- [MỚI] Thanh tiêu đề danh sách + bộ lọc trạng thái -->
+      <div class="list-head">
+        <h2 style="margin:0;font-size:1.1rem;">Ticket của bạn</h2>
+        <select id="filter-status" aria-label="Lọc theo trạng thái">
+          <option value="all">Tất cả trạng thái</option>
+          <option value="open">Đang mở</option>
+          <option value="in_progress">Đang xử lý</option>
+          <option value="resolved">Đã giải quyết</option>
+          <option value="closed">Đã đóng</option>
+        </select>
+      </div>
       <div id="ticket-list" class="list"></div>
     </section>
   </main>
@@ -126,7 +140,6 @@
       getFirestore, collection, addDoc, query, where, orderBy, onSnapshot, serverTimestamp
     } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-    // Nếu repo bạn có file config chung (giống appbk), import hoặc gán vào đây:
     const firebaseConfig = window.NEXGATE_FIREBASE_CONFIG || {
       projectId: 'nexgate-3e554',
       // apiKey, authDomain, appId
@@ -141,6 +154,9 @@
     const submitBtn = document.getElementById('submit-btn');
     const feedback = document.getElementById('feedback');
     const listEl = document.getElementById('ticket-list');
+    // [MỚI] Tham chiếu bộ lọc & cấu hình cooldown (30 giây)
+    const filterSelect = document.getElementById('filter-status');
+    const COOLDOWN_MS = 30 * 1000;
 
     const STATUS_LABEL = {
       open: 'Đang mở',
@@ -157,15 +173,63 @@
 
     let currentUser = null;
     let unsub = null;
+    let latestDocs = [];
+
+    // [MỚI] Hàm đọc/ghi mốc gửi gần nhất theo UID để chống spam
+    const cooldownKey = (uid) => `ng_ticket_last_sent_${uid}`;
+    const getRemainingCooldownSec = (uid) => {
+      if (!uid) return 0;
+      const last = Number(localStorage.getItem(cooldownKey(uid)) || 0);
+      const diff = Date.now() - last;
+      return diff < COOLDOWN_MS ? Math.ceil((COOLDOWN_MS - diff) / 1000) : 0;
+    };
+
+    // [MỚI] Tách riêng hàm render để đổi bộ lọc không cần gọi lại Firestore
+    function renderTickets() {
+      if (!currentUser) {
+        listEl.innerHTML = '<div class="msg">Hãy đăng nhập trên web trước khi gửi ticket.</div>';
+        return;
+      }
+
+      const selectedStatus = filterSelect.value;
+      const items = selectedStatus === 'all'
+        ? latestDocs
+        : latestDocs.filter((doc) => (doc.data().status || 'open') === selectedStatus);
+
+      if (!items.length) {
+        listEl.innerHTML = '<div class="msg">Không có ticket nào khớp bộ lọc.</div>';
+        return;
+      }
+
+      listEl.innerHTML = items.map((doc) => {
+        const d = doc.data();
+        const st = STATUS_LABEL[d.status] || d.status || 'open';
+        const time = d.createdAt?.toDate ? d.createdAt.toDate().toLocaleString('vi-VN') : 'Đang lưu…';
+        return `
+          <article class="item">
+            <div class="item-top">
+              <span>${esc(d.subject)}</span>
+              <span>${esc(st)}</span>
+            </div>
+            <div class="meta">Mã: ${esc(doc.id.slice(0, 8))} · ${esc(d.category)} · ${esc(d.priority)} · ${esc(time)}${d.orderCode ? ` · Đơn: ${esc(d.orderCode)}` : ''}</div>
+            <div class="body">${esc(d.message)}</div>
+            ${d.reply ? `<div class="reply"><strong>Phản hồi:</strong> ${esc(d.reply)}</div>` : ''}
+          </article>
+        `;
+      }).join('');
+    }
+
+    filterSelect.addEventListener('change', renderTickets);
 
     onAuthStateChanged(auth, (user) => {
       currentUser = user;
+      latestDocs = [];
       if (unsub) { unsub(); unsub = null; }
 
       if (!user) {
         pill.textContent = 'Chưa đăng nhập';
         submitBtn.disabled = true;
-        listEl.innerHTML = '<div class="msg">Hãy đăng nhập trên web trước khi gửi ticket.</div>';
+        renderTickets();
         return;
       }
 
@@ -179,26 +243,8 @@
       );
 
       unsub = onSnapshot(q, (snap) => {
-        if (snap.empty) {
-          listEl.innerHTML = '<div class="msg">Chưa có ticket nào.</div>';
-          return;
-        }
-        listEl.innerHTML = snap.docs.map((doc) => {
-          const d = doc.data();
-          const st = STATUS_LABEL[d.status] || d.status || 'open';
-          const time = d.createdAt?.toDate ? d.createdAt.toDate().toLocaleString('vi-VN') : 'Đang lưu…';
-          return `
-            <article class="item">
-              <div class="item-top">
-                <span>${esc(d.subject)}</span>
-                <span>${esc(st)}</span>
-              </div>
-              <div class="meta">Mã: ${esc(doc.id.slice(0, 8))} · ${esc(d.category)} · ${esc(d.priority)} · ${esc(time)}${d.orderCode ? ` · Đơn: ${esc(d.orderCode)}` : ''}</div>
-              <div class="body">${esc(d.message)}</div>
-              ${d.reply ? `<div class="reply"><strong>Phản hồi:</strong> ${esc(d.reply)}</div>` : ''}
-            </article>
-          `;
-        }).join('');
+        latestDocs = snap.docs;
+        renderTickets();
       }, (err) => {
         listEl.innerHTML = `<div class="msg">Lỗi tải ticket: ${esc(err.message)}</div>`;
       });
@@ -207,6 +253,13 @@
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!currentUser) return;
+
+      // [MỚI] Chặn gửi liên tục trong 30 giây
+      const waitSec = getRemainingCooldownSec(currentUser.uid);
+      if (waitSec > 0) {
+        feedback.textContent = `Vui lòng đợi ${waitSec}s trước khi gửi ticket tiếp theo.`;
+        return;
+      }
 
       const fd = new FormData(form);
       const subject = String(fd.get('subject') || '').trim();
@@ -236,6 +289,7 @@
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
         });
+        localStorage.setItem(cooldownKey(currentUser.uid), String(Date.now()));
         form.reset();
         feedback.textContent = 'Đã gửi ticket.';
       } catch (err) {
