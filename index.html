@@ -1,330 +1,421 @@
-<!doctype html>
-<html lang="vi">
+<!DOCTYPE html>
+<html lang="vi" class="dark">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NexGate Shop V4.1</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexGate Shop — Cửa Hàng Vật Phẩm &amp; Acc Game</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
   <style>
-    :root {
-      --bg: #070a14;
-      --panel: #101629;
-      --panel-2: #171f38;
-      --border: #253159;
-      --text: #f4f7ff;
-      --muted: #98a6cc;
-      --primary: #5b4bff;
-      --primary-2: #7c3aed;
-      --cyan: #22d3ee;
-      --danger: #be123c;
-      --ok: #22c55e;
-      --warn: #f59e0b;
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    .glass { background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px); }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-8px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 14px 12px 72px;
-      background:
-        radial-gradient(circle at 18% 0%, rgba(91, 75, 255, 0.18), transparent 45%),
-        var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    }
-    .shell { max-width: 560px; margin: 0 auto; display: grid; gap: 14px; }
-    .card {
-      background: rgba(16, 22, 41, 0.95);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 14px;
-      display: grid;
-      gap: 12px;
-    }
-    .brand-row { display: flex; align-items: center; gap: 12px; }
-    .logo {
-      width: 48px; height: 48px; border-radius: 14px;
-      background: linear-gradient(135deg, #4f46e5, #06b6d4);
-      display: grid; place-items: center; font-size: 1.3rem; flex: 0 0 auto;
-    }
-    .title-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .title-line h1 { margin: 0; font-size: 1.2rem; font-weight: 800; }
-    .badge {
-      font-size: 0.72rem; font-weight: 800; padding: 3px 8px; border-radius: 999px;
-      background: rgba(34, 211, 238, 0.14); color: #67e8f9; border: 1px solid rgba(34, 211, 238, 0.35);
-    }
-    .sub { color: var(--muted); font-size: 0.85rem; }
-
-    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
-    .tab-btn {
-      border: 1px solid transparent; background: transparent; color: #dbe4ff;
-      font-weight: 700; font-size: 0.9rem; padding: 8px 12px; border-radius: 12px; cursor: pointer;
-    }
-    .tab-btn.active {
-      background: linear-gradient(135deg, var(--primary), var(--primary-2));
-      color: #fff; box-shadow: 0 6px 18px rgba(91, 75, 255, 0.32);
-    }
-    .strip { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .btn {
-      border: 0; border-radius: 12px; padding: 9px 13px; font-weight: 700; cursor: pointer;
-      background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff;
-    }
-    .btn.ghost { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
-    .btn.warn { background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.4); color: #fbbf24; }
-    .btn.danger { background: var(--danger); color: #fff; }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .pill {
-      background: var(--panel-2); border: 1px solid var(--border); color: #cbd5e1;
-      border-radius: 12px; padding: 8px 12px; font-size: 0.84rem; font-weight: 600;
-    }
-    .note { font-size: 0.86rem; color: #cbd5e1; line-height: 1.45; }
-    .note code { color: #93c5fd; }
-
-    .hero {
-      border-radius: 22px; padding: 20px 18px;
-      border: 1px solid rgba(99, 102, 241, 0.38);
-      background:
-        radial-gradient(circle at 82% 16%, rgba(6, 182, 212, 0.25), transparent 50%),
-        linear-gradient(155deg, #172242 0%, #10162b 60%, #0b0f1e 100%);
-      display: grid; gap: 10px;
-    }
-    .hero-tag {
-      width: fit-content; padding: 7px 13px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
-      color: #a5f3fc; background: rgba(14, 116, 144, 0.28); border: 1px solid rgba(34, 211, 238, 0.35);
-    }
-    .hero h2 { margin: 0; font-size: 1.55rem; line-height: 1.2; }
-    .hero p { margin: 0; color: #b7c4e8; font-size: 0.93rem; line-height: 1.5; }
-
-    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
-    .chip {
-      flex: 0 0 auto; border: 1px solid var(--border); background: var(--panel); color: #e2e8f0;
-      border-radius: 14px; padding: 10px 14px; font-weight: 700; font-size: 0.88rem; cursor: pointer;
-    }
-    .chip.active { background: linear-gradient(135deg, var(--primary), var(--primary-2)); border-color: transparent; }
-
-    input, select, textarea {
-      width: 100%; padding: 11px 13px; border-radius: 13px;
-      border: 1px solid var(--border); background: var(--panel); color: var(--text); font: inherit;
-    }
-    label { display: grid; gap: 6px; font-size: 0.86rem; color: #cbd5e1; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (max-width: 460px) { .grid-2 { grid-template-columns: 1fr; } }
-
-    .pane { display: none; gap: 12px; }
-    .pane.active { display: grid; }
-    .item {
-      background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px;
-      padding: 12px; display: grid; gap: 8px;
-    }
-    .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; }
-    .muted { color: var(--muted); font-size: 0.85rem; margin: 0; }
-    .ok { color: #86efac; }
-    .err { color: #fda4af; }
-    .reply {
-      padding: 9px 11px; border-left: 3px solid var(--ok);
-      background: rgba(15, 23, 42, 0.85); border-radius: 8px; font-size: 0.88rem;
-    }
-    dialog {
-      width: min(540px, 94vw); border: 1px solid var(--border); border-radius: 18px;
-      background: var(--panel); color: var(--text); padding: 16px;
-    }
-    dialog::backdrop { background: rgba(2, 6, 23, 0.75); }
+    .toast-enter { animation: toastIn 0.22s ease-out forwards; }
   </style>
 </head>
-<body>
-  <div class="shell">
-    <header class="card">
-      <div class="brand-row">
-        <div class="logo" aria-hidden="true">🎮</div>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+  <div id="toast-container" class="fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-3 sm:px-0"></div>
+
+  <header class="glass border-b border-slate-800 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 via-indigo-500 to-fuchsia-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+          <i data-lucide="gamepad-2" class="w-5 h-5 text-white"></i>
+        </div>
         <div>
-          <div class="title-line">
-            <h1>NexGate Shop</h1>
-            <span class="badge">V4.1</span>
+          <div class="flex items-center gap-2">
+            <span id="brand-name" class="font-extrabold text-base sm:text-lg tracking-tight">NexGate Shop</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">V4.1</span>
           </div>
-          <div class="sub">LocalStorage v4.1 • Sẵn sàng gắn Firestore</div>
+          <p id="db-mini-status" class="text-[11px] text-slate-400">Đang khởi tạo...</p>
         </div>
       </div>
 
-      <nav class="tabs" aria-label="Điều hướng">
-        <button type="button" class="tab-btn active" data-tab="shop">Cửa hàng</button>
-        <button type="button" class="tab-btn" data-tab="topup">Nạp thẻ</button>
-        <button type="button" class="tab-btn" data-tab="orders">Đơn hàng</button>
-        <button type="button" class="tab-btn" data-tab="account">Tài khoản</button>
-        <button type="button" class="btn warn" id="btn-open-admin">🛡 Admin</button>
+      <nav class="flex items-center gap-1 sm:gap-1.5 flex-wrap">
+        <button type="button" id="nav-shop" onclick="window.app.switchView('shop')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white transition">Cửa hàng</button>
+        <button type="button" id="nav-topup" onclick="window.app.switchView('topup')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-emerald-300 hover:bg-slate-800 transition">Nạp thẻ</button>
+        <button type="button" id="nav-orders" onclick="window.app.switchView('orders')" class="hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800 transition relative">
+          Đơn hàng
+          <span id="customer-badge" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+        </button>
+        <button type="button" id="nav-account" onclick="window.app.switchView('account')" class="hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">Tài khoản</button>
+        <button type="button" id="nav-admin" onclick="window.app.switchView('admin')" class="hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-amber-400 hover:bg-slate-800 items-center gap-1.5 transition relative">
+          <i data-lucide="shield" class="w-4 h-4"></i> Admin
+          <span id="admin-badge" class="hidden px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-500 text-white">0</span>
+        </button>
       </nav>
 
-      <div class="strip">
-        <button type="button" class="btn ghost" id="btn-sound" title="Âm thanh">🔊</button>
-        <span class="pill" id="auth-pill">admin</span>
-        <button type="button" class="btn danger" id="btn-logout">Thoát</button>
-        <span class="pill" id="balance-pill">Số dư: 0đ</span>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="window.app.toggleSound()" title="Bật/tắt âm Ting" class="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 transition">
+          <i id="sound-icon" data-lucide="volume-2" class="w-4 h-4"></i>
+        </button>
+        <div id="auth-area" class="flex items-center gap-2">
+          <span id="header-balance-display" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">0đ</span>
+          <button type="button" onclick="window.app.openAuthModal('login')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 transition">Đăng nhập</button>
+          <button type="button" onclick="window.app.openAuthModal('register')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition">Đăng ký</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="sync-banner" class="border-t border-slate-800/70 bg-slate-900/80 px-3 sm:px-4 py-1.5 text-[11px] sm:text-xs">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <span id="sync-banner-text" class="text-amber-300 font-medium">Đang kiểm tra kết nối...</span>
+        <span id="sync-banner-hint" class="text-slate-400"></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6">
+    <section id="view-shop" class="space-y-6">
+      <div class="rounded-3xl border border-cyan-500/25 bg-gradient-to-r from-slate-900 via-indigo-950 to-cyan-950 p-6 sm:p-8">
+        <div class="max-w-2xl space-y-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Giao tự động &bull; Nhật ký số dư &bull; Hoàn tiền khi hủy
+          </span>
+          <h1 id="hero-title" class="text-2xl sm:text-4xl font-extrabold tracking-tight">Kho Vật Phẩm &amp; Tài Khoản NexGate</h1>
+          <p class="text-sm sm:text-base text-slate-300">Chọn game, lọc theo giá hoặc tình trạng kho, đặt mua trừ số dư trực tiếp và xem mã giao ngay trong đơn hàng.</p>
+        </div>
       </div>
 
-      <div class="note" id="mode-note">
-        Đang chạy <strong>LocalStorage v4.1</strong> (vào <strong>Admin → Database &amp; Backup</strong> để gắn Firestore mới).
+      <div id="game-tabs" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+
+      <div class="flex flex-col md:flex-row gap-3">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input id="search-input" type="text" oninput="window.app.renderShop()" placeholder="Tìm vật phẩm, acc game..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-sm focus:outline-none focus:border-indigo-500" />
+        </div>
+        <select id="category-filter" onchange="window.app.renderShop()" class="px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-sm focus:outline-none focus:border-indigo-500">
+          <option value="all">Tất cả danh mục</option>
+          <option value="Vũ khí">Vũ khí</option>
+          <option value="Tài khoản">Tài khoản</option>
+          <option value="Gamepass">Gamepass</option>
+          <option value="Khác">Khác</option>
+        </select>
+        <select id="sort-filter" onchange="window.app.renderShop()" class="px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-sm focus:outline-none focus:border-indigo-500">
+          <option value="newest">Mới nhất</option>
+          <option value="price-asc">Giá: thấp → cao</option>
+          <option value="price-desc">Giá: cao → thấp</option>
+        </select>
+        <label class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-sm cursor-pointer select-none">
+          <input id="in-stock-only" type="checkbox" onchange="window.app.renderShop()" class="rounded accent-indigo-500" />
+          <span>Còn hàng</span>
+        </label>
       </div>
-      <div class="sub" id="cfg-note">Chưa cấu hình apiKey / projectId.</div>
-    </header>
 
-    <section id="pane-shop" class="pane active">
-      <div class="hero">
-        <div class="hero-tag">✦ Giao tự động • Nhật ký số dư • Hoàn tiền khi hủy</div>
-        <h2>Kho Vật Phẩm &amp; Tài Khoản NexGate Shop</h2>
-        <p>Chọn game, lọc theo giá hoặc tình trạng kho, đặt mua trừ số dư trực tiếp và xem mã giao ngay trong đơn hàng.</p>
-      </div>
-
-      <div class="chips" id="game-chips">
-        <button type="button" class="chip active" data-game="all">Tất cả game</button>
-        <button type="button" class="chip" data-game="Roblox">Roblox</button>
-        <button type="button" class="chip" data-game="Liên Quân">Liên Quân</button>
-        <button type="button" class="chip" data-game="Genshin">Genshin</button>
-      </div>
-
-      <input id="search-input" type="search" placeholder="🔍 Tìm vật phẩm, acc game..." />
-
-      <select id="cat-select" aria-label="Danh mục">
-        <option value="all">Tất cả danh mục</option>
-        <option value="account">Tài khoản</option>
-        <option value="item">Vật phẩm</option>
-      </select>
-
-      <div id="catalog-list" class="pane active"></div>
+      <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
     </section>
 
-    <section id="pane-topup" class="pane">
-      <form class="card" id="topup-form">
-        <strong>Nạp số dư (mô phỏng LocalStorage v4.1)</strong>
-        <div class="grid-2">
-          <label>Mệnh giá
-            <select id="topup-amount">
+    <section id="view-topup" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <form onsubmit="window.app.handleSubmitTopup(event)" class="lg:col-span-1 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 h-fit">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold">Nạp thẻ cào</h2>
+            <span id="topup-balance-display" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">0đ</span>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Nhà mạng</label>
+            <select id="topup-provider" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm">
+              <option value="Viettel">Viettel</option>
+              <option value="Mobifone">Mobifone</option>
+              <option value="Vinaphone">Vinaphone</option>
+              <option value="Zing">Zing</option>
+              <option value="Garena">Garena</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Mệnh giá</label>
+            <select id="topup-amount" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm">
+              <option value="10000">10.000đ</option>
               <option value="20000">20.000đ</option>
               <option value="50000">50.000đ</option>
               <option value="100000">100.000đ</option>
+              <option value="200000">200.000đ</option>
+              <option value="500000">500.000đ</option>
             </select>
-          </label>
-          <label>Mã tham chiếu
-            <input id="topup-ref" type="text" placeholder="VD: CARD-01" />
-          </label>
-        </div>
-        <button type="submit" class="btn">Ghi nhận nạp &amp; nhật ký</button>
-        <p class="muted" id="topup-msg"></p>
-      </form>
-      <div class="card">
-        <strong>Nhật ký số dư (Ledger)</strong>
-        <div id="ledger-list" class="pane active"></div>
-      </div>
-    </section>
-
-    <section id="pane-orders" class="pane">
-      <div class="card">
-        <div class="row">
-          <strong>Đơn hàng của bạn</strong>
-          <button type="button" class="btn ghost" id="btn-go-ticket">Gửi ticket khiếu nại</button>
-        </div>
-        <div id="orders-list" class="pane active"></div>
-      </div>
-    </section>
-
-    <section id="pane-account" class="pane">
-      <form class="card" id="login-form">
-        <strong>Đăng nhập / Đổi hồ sơ</strong>
-        <div class="grid-2">
-          <label>Tên hiển thị / Email <input id="login-name" type="text" value="admin" required /></label>
-          <label>Mật khẩu <input id="login-pass" type="password" placeholder="Tùy chọn ở LocalStorage" /></label>
-        </div>
-        <button type="submit" class="btn">Lưu phiên</button>
-      </form>
-
-      <div class="card" id="ticket-box">
-        <strong>Hỗ trợ Ticket (nội bộ trong index, cooldown 30s)</strong>
-        <form id="ticket-form" style="display:grid;gap:10px;">
-          <div class="grid-2">
-            <label>Mã đơn <input id="ticket-order" type="text" placeholder="VD: NG-101" /></label>
-            <label>Trạng thái lọc
-              <select id="ticket-filter">
-                <option value="all">Tất cả</option>
-                <option value="open">Đang mở</option>
-                <option value="resolved">Đã xử lý</option>
-              </select>
-            </label>
           </div>
-          <label>Tiêu đề <input id="ticket-subject" type="text" required placeholder="Vấn đề cần hỗ trợ" /></label>
-          <label>Nội dung <textarea id="ticket-message" rows="3" required placeholder="Mô tả chi tiết..."></textarea></label>
-          <div class="row">
-            <button type="submit" class="btn" id="ticket-submit">Gửi ticket</button>
-            <span class="muted" id="ticket-msg"></span>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Số seri</label>
+            <input id="topup-serial" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Mã thẻ (PIN)</label>
+            <input id="topup-pin" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-sm transition">Gửi thẻ chờ duyệt</button>
+        </form>
+
+        <div class="lg:col-span-2 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold">Lịch sử nạp thẻ của bạn</h2>
+            <button type="button" onclick="window.app.clearFinishedTopups()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold">Xóa thẻ đã xử lý</button>
+          </div>
+          <div id="customer-topups-list" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-orders" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xl font-bold">Đơn hàng của bạn</h2>
+        <button type="button" onclick="window.app.clearFinishedOrders()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold">Xóa đơn đã xử lý</button>
+      </div>
+      <div id="customer-orders-list" class="space-y-3"></div>
+    </section>
+
+    <section id="view-account" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <form onsubmit="window.app.handleUpdateProfile(event)" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold">Thông tin tài khoản</h2>
+            <span id="acc-balance" class="px-3 py-1 rounded-xl text-sm font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">0đ</span>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Tên đăng nhập</label>
+            <input id="acc-username" type="text" disabled class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-400" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Email</label>
+            <input id="acc-email" type="email" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Số điện thoại</label>
+            <input id="acc-phone" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+          </div>
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-bold">Lưu thông tin</button>
+        </form>
+
+        <form onsubmit="window.app.handleChangePassword(event)" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <h2 class="text-lg font-bold">Đổi mật khẩu</h2>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Mật khẩu hiện tại</label>
+            <input id="acc-old-pass" type="password" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Mật khẩu mới</label>
+            <input id="acc-new-pass" type="password" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Nhập lại mật khẩu mới</label>
+            <input id="acc-confirm-pass" type="password" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+          </div>
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-sm font-bold">Cập nhật mật khẩu</button>
+        </form>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+          <h3 class="font-bold">Lịch sử đơn hàng</h3>
+          <div id="acc-orders-history" class="space-y-2"></div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+          <h3 class="font-bold">Lịch sử nạp thẻ</h3>
+          <div id="acc-topups-history" class="space-y-2"></div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+          <h3 class="font-bold">Biến động số dư</h3>
+          <div id="acc-ledger-history" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-admin" class="hidden space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <div class="text-xs text-slate-400">Tổng đơn hàng</div>
+          <div id="stat-total" class="text-2xl font-extrabold mt-1">0</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <div class="text-xs text-slate-400">Đơn chờ xử lý</div>
+          <div id="stat-pending" class="text-2xl font-extrabold text-amber-400 mt-1">0</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <div class="text-xs text-slate-400">Doanh thu hoàn tất</div>
+          <div id="stat-revenue" class="text-2xl font-extrabold text-emerald-400 mt-1">0đ</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button type="button" id="admin-tab-orders" onclick="window.app.switchAdminTab('orders')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white">Đơn hàng</button>
+        <button type="button" id="admin-tab-topups" onclick="window.app.switchAdminTab('topups')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 relative">
+          Nạp thẻ <span id="admin-topup-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-rose-500 text-white">0</span>
+        </button>
+        <button type="button" id="admin-tab-products" onclick="window.app.switchAdminTab('products')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Sản phẩm &amp; Game</button>
+        <button type="button" id="admin-tab-users" onclick="window.app.switchAdminTab('users')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Tài khoản</button>
+        <button type="button" id="admin-tab-db" onclick="window.app.switchAdminTab('db')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Database &amp; Backup</button>
+      </div>
+
+      <div id="admin-panel-orders" class="space-y-3">
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="window.app.setAdminOrderFilter('all')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-semibold">Tất cả</button>
+          <button type="button" onclick="window.app.setAdminOrderFilter('Chờ xử lý')" class="px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-300 text-xs font-semibold">Chờ xử lý</button>
+          <button type="button" onclick="window.app.setAdminOrderFilter('Hoàn tất')" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 text-xs font-semibold">Hoàn tất</button>
+          <button type="button" onclick="window.app.setAdminOrderFilter('Đã hủy')" class="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 text-xs font-semibold">Đã hủy</button>
+        </div>
+        <div id="admin-orders-list" class="space-y-3"></div>
+      </div>
+
+      <div id="admin-panel-topups" class="hidden space-y-3"><div id="admin-topups-list" class="space-y-3"></div></div>
+
+      <div id="admin-panel-products" class="hidden space-y-6">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <h3 class="font-bold text-base">Quản lý mục game</h3>
+          <form onsubmit="window.app.handleAddGame(event)" class="flex gap-2">
+            <input id="g-name" type="text" required placeholder="Tên game mới..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-bold">Thêm game</button>
+          </form>
+          <div id="admin-games-list" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <form onsubmit="window.app.handleAddProduct(event)" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <h3 class="col-span-full font-bold text-base">Đăng bán vật phẩm mới</h3>
+          <input id="p-name" type="text" required placeholder="Tên vật phẩm" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+          <select id="p-game" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm"></select>
+          <select id="p-category" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm">
+            <option value="Vũ khí">Vũ khí</option>
+            <option value="Tài khoản">Tài khoản</option>
+            <option value="Gamepass">Gamepass</option>
+            <option value="Khác">Khác</option>
+          </select>
+          <input id="p-price" type="number" min="0" required placeholder="Giá (VNĐ)" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+          <input id="p-stock" type="number" min="0" required placeholder="Số lượng kho" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+          <input id="p-img-url" type="url" placeholder="Link ảnh (khuyên dùng)" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+          <input id="p-img-file" type="file" accept="image/*" class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs" />
+          <input id="p-desc" type="text" placeholder="Mô tả ngắn" class="sm:col-span-2 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+          <div class="col-span-full flex flex-wrap gap-2">
+            <button id="btn-add-product" type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-sm font-bold">Đăng bán</button>
+            <button type="button" onclick="window.app.seedDemoData()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold">Nạp dữ liệu mẫu</button>
           </div>
         </form>
-        <div id="ticket-list" class="pane active"></div>
+        <div id="admin-products-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <div id="admin-panel-users" class="hidden space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h3 class="font-bold text-base">Tất cả tài khoản</h3>
+          <input id="admin-user-search" type="text" oninput="window.app.renderAdminUsers()" placeholder="Tìm theo tên, email, SĐT..." class="w-full sm:w-72 px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-sm" />
+        </div>
+        <div id="admin-users-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <div id="admin-panel-db" class="hidden space-y-5">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <h3 class="font-bold text-base">Đổi tên thương hiệu</h3>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="shop-name-input" type="text" placeholder="Tên shop mới..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+            <button type="button" onclick="window.app.saveShopName()" class="px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-sm font-bold">Lưu tên shop</button>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-base">Cấu hình Firebase Firestore mới</h3>
+            <span id="db-mode-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">LocalStorage</span>
+          </div>
+          <p id="db-status-log" class="text-xs text-slate-400">Trạng thái: Đang tải...</p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3"><div class="text-[11px] text-slate-400">Sản phẩm</div><div id="db-count-products" class="text-lg font-extrabold">0</div></div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3"><div class="text-[11px] text-slate-400">Đơn hàng</div><div id="db-count-orders" class="text-lg font-extrabold">0</div></div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3"><div class="text-[11px] text-slate-400">Khách hàng</div><div id="db-count-users" class="text-lg font-extrabold">0</div></div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3"><div class="text-[11px] text-slate-400">Mục game</div><div id="db-count-notifs" class="text-lg font-extrabold">0</div></div>
+          </div>
+          <textarea id="firebase-config-input" rows="7" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono"></textarea>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="window.app.saveFirebaseConfigOverride()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold">Lưu &amp; kết nối lại</button>
+            <button type="button" onclick="window.app.clearFirebaseConfigOverride()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold">Xóa ghi đè</button>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-wrap gap-2">
+          <button type="button" onclick="window.app.exportBackupJson()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold">Xuất JSON</button>
+          <button type="button" onclick="window.app.copyBackupJson()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold">Sao chép JSON</button>
+          <button type="button" onclick="window.app.openPasteJsonModal()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold">Dán / Khôi phục JSON</button>
+          <label class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold cursor-pointer">
+            Nhập file JSON <input type="file" accept="application/json" onchange="window.app.importBackupJson(event)" class="hidden" />
+          </label>
+        </div>
       </div>
     </section>
+  </main>
+
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="auth-modal-title" class="text-lg font-bold">Đăng nhập</h3>
+        <button type="button" onclick="window.app.closeModal('auth-modal')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div class="flex gap-1 p-1 rounded-xl bg-slate-950 border border-slate-800">
+        <button type="button" id="tab-login" onclick="window.app.setAuthMode('login')" class="flex-1 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white">Đăng nhập</button>
+        <button type="button" id="tab-register" onclick="window.app.setAuthMode('register')" class="flex-1 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-400">Đăng ký</button>
+      </div>
+      <form onsubmit="window.app.handleAuth(event)" class="space-y-3">
+        <input id="auth-user" type="text" required placeholder="Tên đăng nhập" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+        <input id="auth-pass" type="password" required placeholder="Mật khẩu" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+        <button id="auth-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-sm">Đăng nhập</button>
+      </form>
+    </div>
   </div>
 
-  <dialog id="admin-dialog">
-    <div style="display:grid;gap:12px;">
-      <div class="row">
-        <strong>Admin • Database &amp; Backup</strong>
-        <button type="button" class="btn ghost" id="btn-close-admin">Đóng</button>
+  <div id="buy-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">Xác nhận đặt mua</h3>
+        <button type="button" onclick="window.app.closeModal('buy-modal')" class="text-slate-400 hover:text-white">✕</button>
       </div>
-      <div class="grid-2">
-        <label>projectId <input id="cfg-project" type="text" /></label>
-        <label>apiKey <input id="cfg-apikey" type="text" placeholder="Để trống nếu dùng LocalStorage" /></label>
+      <div id="buy-item-preview" class="flex items-center gap-3 p-3 rounded-xl bg-slate-950 border border-slate-800"></div>
+      <form onsubmit="window.app.handlePlaceOrder(event)" class="space-y-3">
+        <div class="flex items-center justify-between gap-3">
+          <label class="text-xs text-slate-400">Số lượng</label>
+          <input id="order-qty" type="number" min="1" value="1" oninput="window.app.updateOrderTotal()" class="w-28 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-right" />
+        </div>
+        <div id="order-stock-hint" class="text-[11px] text-slate-400 text-right"></div>
+        <input id="order-game-id" type="text" required placeholder="ID / Tên nhân vật trong game" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+        <input id="order-note" type="text" placeholder="Ghi chú thêm (tùy chọn)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+        <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+          <span class="text-sm text-slate-400">Tổng thanh toán</span>
+          <span id="order-total-price" class="text-lg font-extrabold text-emerald-400">0đ</span>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-sm">Đặt hàng &amp; trừ số dư</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="balance-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">Điều chỉnh số dư</h3>
+        <button type="button" onclick="window.app.closeModal('balance-modal')" class="text-slate-400 hover:text-white">✕</button>
       </div>
-      <div class="row">
-        <button type="button" class="btn" id="btn-save-cfg">Lưu cấu hình</button>
-        <button type="button" class="btn ghost" id="btn-export">Xuất JSON</button>
-        <label class="btn ghost" style="margin:0;cursor:pointer;">
-          Nhập JSON <input type="file" id="file-import" accept="application/json" hidden />
-        </label>
+      <form onsubmit="window.app.handleAdjustBalance(event)" class="space-y-3">
+        <input id="bal-target-user" type="hidden" />
+        <div class="text-sm text-slate-300">Tài khoản: <span id="bal-target-label" class="font-bold text-white"></span></div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Số tiền thay đổi (âm để trừ, dương để cộng)</label>
+          <input id="bal-delta-input" type="number" step="1000" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+        </div>
+        <input id="bal-reason-input" type="text" placeholder="Lý do (vd: Thưởng sự kiện, hoàn tay...)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-sm">Lưu số dư</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="paste-json-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">Dán / Khôi phục JSON</h3>
+        <button type="button" onclick="window.app.closeModal('paste-json-modal')" class="text-slate-400 hover:text-white">✕</button>
       </div>
-      <div class="card" style="padding:10px;">
-        <strong>Quản lý Ticket (Admin cục bộ)</strong>
-        <div id="admin-ticket-list" class="pane active"></div>
+      <textarea id="paste-json-textarea" rows="12" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono"></textarea>
+      <div class="flex flex-wrap justify-end gap-2">
+        <button type="button" onclick="window.app.copyPasteJsonTextarea()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold">Sao chép</button>
+        <button type="button" onclick="window.app.applyPastedJson()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold">Khôi phục</button>
       </div>
     </div>
-  </dialog>
+  </div>
 
-  <script>
-    const STORAGE_KEY = 'nexgate_v41_state_v1';
-    const DEFAULT_STATE = {
-      user: 'admin',
-      loggedIn: true,
-      sound: true,
-      balance: 150000,
-      config: { projectId: 'nexgate-3e554', apiKey: '' },
-      products: [
-        { id: 'P1', game: 'Roblox', cat: 'item', name: 'Gói Robux 800', price: 95000, stock: 12, code: 'RBX-800-OK' },
-        { id: 'P2', game: 'Liên Quân', cat: 'account', name: 'Acc Rank Cao Thủ', price: 120000, stock: 4, code: 'LQ-CT-99' },
-        { id: 'P3', game: 'Genshin', cat: 'item', name: 'Không Nguyệt Chúc Phúc', price: 110000, stock: 8, code: 'GI-WELKIN-01' }
-      ],
-      orders: [
-        { id: 'NG-101', name: 'Gói Robux 800', price: 95000, status: 'Đã giao', code: 'RBX-800-OK' }
-      ],
-      ledger: [
-        { id: 'L1', type: 'INIT', delta: 150000, note: 'Số dư khởi tạo V4.1' }
-      ],
-      tickets: [],
-      lastTicketAt: 0
-    };
-
-    const loadState = () => {
-      try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-        return raw ? { ...DEFAULT_STATE, ...raw, config: { ...DEFAULT_STATE.config, ...(raw.config || {}) } } : structuredClone(DEFAULT_STATE);
-      } catch {
-        return structuredClone(DEFAULT_STATE);
-      }
-    };
-
-    window.NexGateStore = {
-      key: STORAGE_KEY,
-      defaults: DEFAULT_STATE,
-      state: loadState(),
-      save() {
-        localStorage.setItem(this.key, JSON.stringify(this.state));
-        window.NEXGATE_FIREBASE_CONFIG = this.state.config;
-      }
-    };
-    window.NEXGATE_FIREBASE_CONFIG = window.NexGateStore.state.config;
-  </script>
-  <script type="module" src="./app.js"></script>
+  <script type="module" src="./app.js?v=4.1.2"></script>
 </body>
 </html>
-
