@@ -7,7 +7,12 @@ import {
 
 const SHOP_NAME = 'NexGate Shop';
 const DEFAULT_FIREBASE_CONFIG = {
-  apiKey: '', authDomain: '', projectId: '', storageBucket: '', messagingSenderId: '', appId: ''
+  apiKey: 'AIzaSyDEodKutxUxw_fChy5N1Qho5_sTrwhcmZU',
+  authDomain: 'nexgate-3e554.firebaseapp.com',
+  projectId: 'nexgate-3e554',
+  storageBucket: 'nexgate-3e554.firebasestorage.app',
+  messagingSenderId: '223681590698',
+  appId: '1:223681590698:web:977de7cfb0bfecb334e7d3'
 };
 
 const DB_CONFIG_STORAGE_KEY = 'pg_shop_v4_db_config';
