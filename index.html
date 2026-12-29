@@ -6,31 +6,32 @@
   <title>NexGate Shop V4.1</title>
   <style>
     :root {
-      --bg: #090c18;
-      --panel: #12172b;
-      --panel-2: #181f38;
-      --border: #263056;
-      --text: #f3f6ff;
-      --muted: #9aa6c7;
+      --bg: #070a14;
+      --panel: #101629;
+      --panel-2: #171f38;
+      --border: #253159;
+      --text: #f4f7ff;
+      --muted: #98a6cc;
       --primary: #5b4bff;
       --primary-2: #7c3aed;
+      --cyan: #22d3ee;
       --danger: #be123c;
       --ok: #22c55e;
-      --cyan: #22d3ee;
+      --warn: #f59e0b;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 16px 14px 64px;
+      padding: 14px 12px 72px;
       background:
-        radial-gradient(circle at 20% 0%, rgba(91, 75, 255, 0.16), transparent 45%),
+        radial-gradient(circle at 18% 0%, rgba(91, 75, 255, 0.18), transparent 45%),
         var(--bg);
       color: var(--text);
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
     }
-    .app-shell { max-width: 540px; margin: 0 auto; display: grid; gap: 14px; }
-    .header-card, .card {
-      background: rgba(18, 23, 43, 0.94);
+    .shell { max-width: 560px; margin: 0 auto; display: grid; gap: 14px; }
+    .card {
+      background: rgba(16, 22, 41, 0.95);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 14px;
@@ -38,553 +39,521 @@
       gap: 12px;
     }
     .brand-row { display: flex; align-items: center; gap: 12px; }
-    .logo-box {
-      width: 46px; height: 46px; border-radius: 14px;
+    .logo {
+      width: 48px; height: 48px; border-radius: 14px;
       background: linear-gradient(135deg, #4f46e5, #06b6d4);
-      display: grid; place-items: center; font-size: 1.25rem; font-weight: 700;
-      box-shadow: 0 8px 24px rgba(79, 70, 229, 0.35);
-      flex: 0 0 auto;
+      display: grid; place-items: center; font-size: 1.3rem; flex: 0 0 auto;
     }
-    .brand-title-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .brand-title { margin: 0; font-size: 1.18rem; font-weight: 800; }
-    .ver-badge {
-      font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+    .title-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .title-line h1 { margin: 0; font-size: 1.2rem; font-weight: 800; }
+    .badge {
+      font-size: 0.72rem; font-weight: 800; padding: 3px 8px; border-radius: 999px;
       background: rgba(34, 211, 238, 0.14); color: #67e8f9; border: 1px solid rgba(34, 211, 238, 0.35);
     }
-    .brand-sub { color: var(--muted); font-size: 0.84rem; margin-top: 2px; }
+    .sub { color: var(--muted); font-size: 0.85rem; }
 
-    .nav-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .tab-btn, .nav-link-pill {
-      appearance: none; border: 1px solid transparent; background: transparent;
-      color: #dce4ff; font-weight: 700; font-size: 0.9rem; padding: 8px 13px;
-      border-radius: 12px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab-btn {
+      border: 1px solid transparent; background: transparent; color: #dbe4ff;
+      font-weight: 700; font-size: 0.9rem; padding: 8px 12px; border-radius: 12px; cursor: pointer;
     }
     .tab-btn.active {
       background: linear-gradient(135deg, var(--primary), var(--primary-2));
-      color: #fff; box-shadow: 0 6px 18px rgba(91, 75, 255, 0.35);
+      color: #fff; box-shadow: 0 6px 18px rgba(91, 75, 255, 0.32);
     }
-    .nav-link-pill { border-color: rgba(245, 158, 11, 0.35); color: #fbbf24; background: rgba(245, 158, 11, 0.08); }
-
-    .action-strip { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .icon-btn {
-      border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
-      border-radius: 12px; padding: 8px 11px; font-weight: 700; cursor: pointer;
+    .strip { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      border: 0; border-radius: 12px; padding: 9px 13px; font-weight: 700; cursor: pointer;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff;
     }
-    .pill-tag {
-      border: 1px solid var(--border); background: var(--panel-2); color: #cbd5e1;
+    .btn.ghost { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
+    .btn.warn { background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.4); color: #fbbf24; }
+    .btn.danger { background: var(--danger); color: #fff; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .pill {
+      background: var(--panel-2); border: 1px solid var(--border); color: #cbd5e1;
       border-radius: 12px; padding: 8px 12px; font-size: 0.84rem; font-weight: 600;
     }
-    .logout-btn {
-      border: 0; background: var(--danger); color: #fff;
-      border-radius: 12px; padding: 8px 14px; font-weight: 700; cursor: pointer;
-    }
-    .status-note { font-size: 0.86rem; color: #cbd5e1; line-height: 1.45; }
-    .status-note code { color: #93c5fd; }
-    .status-sub { font-size: 0.82rem; color: var(--muted); }
+    .note { font-size: 0.86rem; color: #cbd5e1; line-height: 1.45; }
+    .note code { color: #93c5fd; }
 
     .hero {
-      position: relative; overflow: hidden; border-radius: 22px; padding: 20px 18px;
-      border: 1px solid rgba(99, 102, 241, 0.35);
+      border-radius: 22px; padding: 20px 18px;
+      border: 1px solid rgba(99, 102, 241, 0.38);
       background:
-        radial-gradient(circle at 80% 15%, rgba(6, 182, 212, 0.25), transparent 50%),
-        linear-gradient(155deg, #17213d 0%, #101629 55%, #0c1020 100%);
-      display: grid; gap: 12px;
+        radial-gradient(circle at 82% 16%, rgba(6, 182, 212, 0.25), transparent 50%),
+        linear-gradient(155deg, #172242 0%, #10162b 60%, #0b0f1e 100%);
+      display: grid; gap: 10px;
     }
-    .hero-pill {
-      display: inline-flex; align-items: center; gap: 8px; width: fit-content;
-      padding: 8px 14px; border-radius: 999px; font-size: 0.84rem; font-weight: 700;
+    .hero-tag {
+      width: fit-content; padding: 7px 13px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
       color: #a5f3fc; background: rgba(14, 116, 144, 0.28); border: 1px solid rgba(34, 211, 238, 0.35);
     }
-    .hero h1 { margin: 0; font-size: 1.55rem; line-height: 1.2; font-weight: 800; }
-    .hero p { margin: 0; color: #b8c4e6; font-size: 0.94rem; line-height: 1.5; }
+    .hero h2 { margin: 0; font-size: 1.55rem; line-height: 1.2; }
+    .hero p { margin: 0; color: #b7c4e8; font-size: 0.93rem; line-height: 1.5; }
 
-    .chip-row {
-      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin;
-    }
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
     .chip {
-      flex: 0 0 auto; border: 1px solid var(--border); background: var(--panel);
-      color: #e2e8f0; border-radius: 14px; padding: 10px 14px; font-weight: 700; font-size: 0.9rem; cursor: pointer;
+      flex: 0 0 auto; border: 1px solid var(--border); background: var(--panel); color: #e2e8f0;
+      border-radius: 14px; padding: 10px 14px; font-weight: 700; font-size: 0.88rem; cursor: pointer;
     }
-    .chip.active {
-      background: linear-gradient(135deg, var(--primary), var(--primary-2));
-      border-color: transparent; color: #fff;
-    }
+    .chip.active { background: linear-gradient(135deg, var(--primary), var(--primary-2)); border-color: transparent; }
 
     input, select, textarea {
-      width: 100%; padding: 12px 14px; border-radius: 14px;
+      width: 100%; padding: 11px 13px; border-radius: 13px;
       border: 1px solid var(--border); background: var(--panel); color: var(--text); font: inherit;
     }
-    label { display: grid; gap: 6px; font-size: 0.88rem; color: #cbd5e1; }
+    label { display: grid; gap: 6px; font-size: 0.86rem; color: #cbd5e1; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 460px) { .grid-2 { grid-template-columns: 1fr; } }
 
-    .catalog-grid { display: grid; gap: 10px; }
-    .box-item {
+    .pane { display: none; gap: 12px; }
+    .pane.active { display: grid; }
+    .item {
       background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px;
-      padding: 12px; display: grid; gap: 6px;
+      padding: 12px; display: grid; gap: 8px;
     }
-    .btn {
-      border: 0; border-radius: 12px; padding: 10px 14px; font-weight: 700; cursor: pointer;
-      background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff;
-    }
-    .btn.secondary { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .muted { color: var(--muted); font-size: 0.86rem; margin: 0; }
-    .tab-pane { display: none; gap: 14px; }
-    .tab-pane.active { display: grid; }
-
-    .ticket-list { display: grid; gap: 10px; }
-    .ticket-item {
-      background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px;
-    }
-    .ticket-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
-    .ticket-meta { color: var(--muted); font-size: 0.8rem; margin-top: 4px; }
-    .ticket-body { margin-top: 8px; white-space: pre-wrap; font-size: 0.92rem; }
-    .ticket-reply {
-      margin-top: 10px; padding: 10px; border-left: 3px solid var(--ok);
+    .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; }
+    .muted { color: var(--muted); font-size: 0.85rem; margin: 0; }
+    .ok { color: #86efac; }
+    .err { color: #fda4af; }
+    .reply {
+      padding: 9px 11px; border-left: 3px solid var(--ok);
       background: rgba(15, 23, 42, 0.85); border-radius: 8px; font-size: 0.88rem;
     }
+    dialog {
+      width: min(540px, 94vw); border: 1px solid var(--border); border-radius: 18px;
+      background: var(--panel); color: var(--text); padding: 16px;
+    }
+    dialog::backdrop { background: rgba(2, 6, 23, 0.75); }
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <header class="header-card">
+  <div class="shell">
+    <header class="card">
       <div class="brand-row">
-        <div class="logo-box" aria-hidden="true">🎮</div>
+        <div class="logo" aria-hidden="true">🎮</div>
         <div>
-          <div class="brand-title-wrap">
-            <h1 class="brand-title">NexGate Shop</h1>
-            <span class="ver-badge">V4.1</span>
+          <div class="title-line">
+            <h1>NexGate Shop</h1>
+            <span class="badge">V4.1</span>
           </div>
-          <div class="brand-sub">Firebase nexgate-3e554 • Ticket &amp; Hỗ trợ</div>
+          <div class="sub">LocalStorage v4.1 • Sẵn sàng gắn Firestore</div>
         </div>
       </div>
 
-      <nav class="nav-pills" aria-label="Điều hướng chính">
+      <nav class="tabs" aria-label="Điều hướng">
         <button type="button" class="tab-btn active" data-tab="shop">Cửa hàng</button>
         <button type="button" class="tab-btn" data-tab="topup">Nạp thẻ</button>
         <button type="button" class="tab-btn" data-tab="orders">Đơn hàng</button>
         <button type="button" class="tab-btn" data-tab="account">Tài khoản</button>
-        <a href="./admin-tickets.html" class="nav-link-pill">🛡 Admin</a>
-        <a href="./ticket.html" class="nav-link-pill">🎫 Ticket</a>
+        <button type="button" class="btn warn" id="btn-open-admin">🛡 Admin</button>
       </nav>
 
-      <div class="action-strip">
-        <button type="button" id="ng-sound-btn" class="icon-btn" title="Âm thanh">🔊</button>
-        <span id="ng-auth-pill" class="pill-tag">Chưa đăng nhập</span>
-        <button type="button" id="ng-logout-btn" class="logout-btn" style="display:none;">Thoát</button>
+      <div class="strip">
+        <button type="button" class="btn ghost" id="btn-sound" title="Âm thanh">🔊</button>
+        <span class="pill" id="auth-pill">admin</span>
+        <button type="button" class="btn danger" id="btn-logout">Thoát</button>
+        <span class="pill" id="balance-pill">Số dư: 0đ</span>
       </div>
 
-      <div class="status-note">
-        Hệ thống đang dùng Firebase <code>nexgate-3e554</code> (số dư chỉ đọc, quyền admin qua Custom Claims).
+      <div class="note" id="mode-note">
+        Đang chạy <strong>LocalStorage v4.1</strong> (vào <strong>Admin → Database &amp; Backup</strong> để gắn Firestore mới).
       </div>
-      <div id="ng-profile-info" class="status-sub">Chưa cấu hình apiKey / appId trong window.NEXGATE_FIREBASE_CONFIG.</div>
+      <div class="sub" id="cfg-note">Chưa cấu hình apiKey / projectId.</div>
     </header>
 
-    <!-- TAB CỬA HÀNG -->
-    <section id="pane-shop" class="tab-pane active">
+    <!-- CỬA HÀNG -->
+    <section id="pane-shop" class="pane active">
       <div class="hero">
-        <div class="hero-pill">✦ Giao tự động • Nhật ký số dư • Hỗ trợ Ticket</div>
+        <div class="hero-tag">✦ Giao tự động • Nhật ký số dư • Hoàn tiền khi hủy</div>
         <h2>Kho Vật Phẩm &amp; Tài Khoản NexGate Shop</h2>
-        <p>Chọn game, lọc theo giá hoặc tình trạng kho, gửi ticket khiếu nại theo mã đơn và xem phản hồi trực tiếp.</p>
+        <p>Chọn game, lọc theo giá hoặc tình trạng kho, đặt mua trừ số dư trực tiếp và xem mã giao ngay trong đơn hàng.</p>
       </div>
 
-      <div class="chip-row" id="ng-game-chips">
+      <div class="chips" id="game-chips">
         <button type="button" class="chip active" data-game="all">Tất cả game</button>
         <button type="button" class="chip" data-game="Roblox">Roblox</button>
         <button type="button" class="chip" data-game="Liên Quân">Liên Quân</button>
         <button type="button" class="chip" data-game="Genshin">Genshin</button>
       </div>
 
-      <input id="ng-search" type="search" placeholder="🔍 Tìm vật phẩm, acc game..." />
+      <input id="search-input" type="search" placeholder="🔍 Tìm vật phẩm, acc game..." />
 
-      <select id="ng-category-filter" aria-label="Lọc danh mục">
+      <select id="cat-select" aria-label="Danh mục">
         <option value="all">Tất cả danh mục</option>
         <option value="account">Tài khoản</option>
         <option value="item">Vật phẩm</option>
-        <option value="service">Dịch vụ</option>
       </select>
 
+      <div id="catalog-list" class="pane active"></div>
+    </section>
+
+    <!-- NẠP THẺ -->
+    <section id="pane-topup" class="pane">
+      <form class="card" id="topup-form">
+        <strong>Nạp số dư (mô phỏng LocalStorage v4.1)</strong>
+        <div class="grid-2">
+          <label>Mệnh giá
+            <select id="topup-amount">
+              <option value="20000">20.000đ</option>
+              <option value="50000">50.000đ</option>
+              <option value="100000">100.000đ</option>
+            </select>
+          </label>
+          <label>Mã tham chiếu
+            <input id="topup-ref" type="text" placeholder="VD: CARD-01" />
+          </label>
+        </div>
+        <button type="submit" class="btn">Ghi nhận nạp &amp; nhật ký</button>
+        <p class="muted" id="topup-msg"></p>
+      </form>
       <div class="card">
-        <div class="row" style="justify-content:space-between;">
-          <strong>Danh mục</strong>
-          <span id="ng-status-text" class="muted">Sẵn sàng</span>
-        </div>
-        <div id="ng-catalog" class="catalog-grid">
-          <article class="box-item" data-game="Roblox" data-cat="item">
-            <strong>Gói tiêu chuẩn</strong>
-            <p class="muted">Đồng bộ qua app.js</p>
-            <button type="button" class="btn secondary ng-detail-btn" data-sku="STD-01">Chọn STD-01</button>
-          </article>
-        </div>
+        <strong>Nhật ký số dư (Ledger)</strong>
+        <div id="ledger-list" class="pane active"></div>
       </div>
     </section>
 
-    <!-- TAB NẠP THẺ -->
-    <section id="pane-topup" class="tab-pane">
+    <!-- ĐƠN HÀNG -->
+    <section id="pane-orders" class="pane">
       <div class="card">
-        <strong>Nạp tiền &amp; Đối soát</strong>
-        <p class="muted">Việc cộng số dư được khóa ở phía server/Rules; số dư hiển thị ở khu tài khoản chỉ mang tính chất đọc.</p>
         <div class="row">
-          <button type="button" class="btn secondary ng-claim-btn" data-order="TOPUP-CHECK">Báo lỗi nạp qua Ticket</button>
-          <a href="./ticket.html?order=TOPUP-CHECK" class="nav-link-pill">Mở trang Ticket riêng</a>
+          <strong>Đơn hàng của bạn</strong>
+          <button type="button" class="btn ghost" id="btn-go-ticket">Gửi ticket khiếu nại</button>
         </div>
+        <div id="orders-list" class="pane active"></div>
       </div>
     </section>
 
-    <!-- TAB ĐƠN HÀNG -->
-    <section id="pane-orders" class="tab-pane">
-      <div class="card">
-        <strong>Đơn hàng gần đây</strong>
-        <div class="box-item">
-          <strong>Đơn #NG-001</strong>
-          <p class="muted">Trạng thái: Đã giao</p>
-          <div class="row">
-            <button type="button" class="btn secondary ng-claim-btn" data-order="NG-001">Khiếu nại NG-001</button>
-            <a href="./ticket.html?order=NG-001" class="nav-link-pill">Trang riêng</a>
+    <!-- TÀI KHOẢN & TICKET NỘI BỘ -->
+    <section id="pane-account" class="pane">
+      <form class="card" id="login-form">
+        <strong>Đăng nhập / Đổi hồ sơ</strong>
+        <div class="grid-2">
+          <label>Tên hiển thị / Email <input id="login-name" type="text" value="admin" required /></label>
+          <label>Mật khẩu <input id="login-pass" type="password" placeholder="Tùy chọn ở LocalStorage" /></label>
+        </div>
+        <button type="submit" class="btn">Lưu phiên</button>
+      </form>
+
+      <div class="card" id="ticket-box">
+        <strong>Hỗ trợ Ticket (nội bộ trong index, cooldown 30s)</strong>
+        <form id="ticket-form" style="display:grid;gap:10px;">
+          <div class="grid-2">
+            <label>Mã đơn <input id="ticket-order" type="text" placeholder="VD: NG-101" /></label>
+            <label>Trạng thái lọc
+              <select id="ticket-filter">
+                <option value="all">Tất cả</option>
+                <option value="open">Đang mở</option>
+                <option value="resolved">Đã xử lý</option>
+              </select>
+            </label>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB TÀI KHOẢN -->
-    <section id="pane-account" class="tab-pane">
-      <div class="card">
-        <strong>Đăng nhập tài khoản</strong>
-        <form id="ng-auth-form" style="display:grid;gap:10px;">
-          <label>
-            Email
-            <input id="ng-email" type="email" autocomplete="email" required placeholder="name@example.com" />
-          </label>
-          <label>
-            Mật khẩu
-            <input id="ng-password" type="password" autocomplete="current-password" required placeholder="••••••••" />
-          </label>
+          <label>Tiêu đề <input id="ticket-subject" type="text" required placeholder="Vấn đề cần hỗ trợ" /></label>
+          <label>Nội dung <textarea id="ticket-message" rows="3" required placeholder="Mô tả chi tiết..."></textarea></label>
           <div class="row">
-            <button type="submit" id="ng-login-btn" class="btn">Đăng nhập</button>
-            <span id="ng-auth-msg" class="muted"></span>
+            <button type="submit" class="btn" id="ticket-submit">Gửi ticket</button>
+            <span class="muted" id="ticket-msg"></span>
           </div>
         </form>
+        <div id="ticket-list" class="pane active"></div>
       </div>
-    </section>
-
-    <!-- KHU TICKET (GIỮ NGUYÊN MỌI TÍNH NĂNG) -->
-    <section id="nexgate-tickets" class="card">
-      <div class="row" style="justify-content:space-between;">
-        <strong>Gửi Ticket Hỗ Trợ</strong>
-        <a href="./ticket.html" class="nav-link-pill">Mở rộng</a>
-      </div>
-
-      <form id="ng-ticket-form" style="display:grid;gap:10px;">
-        <div class="grid-2">
-          <label>
-            Chủ đề
-            <select name="category" required>
-              <option value="order">Đơn hàng</option>
-              <option value="account">Tài khoản / Bảo mật</option>
-              <option value="bug">Lỗi giao diện / Tính năng</option>
-              <option value="other">Khác</option>
-            </select>
-          </label>
-          <label>
-            Mức ưu tiên
-            <select name="priority" required>
-              <option value="normal">Bình thường</option>
-              <option value="high">Cao</option>
-              <option value="urgent">Khẩn</option>
-            </select>
-          </label>
-        </div>
-
-        <label>
-          Mã đơn (nếu có)
-          <input id="ng-ticket-order" type="text" name="orderCode" maxlength="64" placeholder="VD: NG-001" />
-        </label>
-
-        <label>
-          Tiêu đề
-          <input type="text" name="subject" maxlength="120" required placeholder="Tóm tắt vấn đề" />
-        </label>
-
-        <label>
-          Nội dung
-          <textarea name="message" rows="4" maxlength="2000" required placeholder="Mô tả chi tiết..."></textarea>
-        </label>
-
-        <div class="row">
-          <button id="ng-ticket-submit" type="submit" class="btn" disabled>Gửi ticket</button>
-          <span id="ng-ticket-feedback" class="muted"></span>
-        </div>
-      </form>
-    </section>
-
-    <section class="card">
-      <div class="row" style="justify-content:space-between;">
-        <strong>Ticket của bạn</strong>
-        <select id="ng-ticket-filter" style="width:auto;min-width:165px;" aria-label="Lọc trạng thái">
-          <option value="all">Tất cả trạng thái</option>
-          <option value="open">Đang mở</option>
-          <option value="in_progress">Đang xử lý</option>
-          <option value="resolved">Đã giải quyết</option>
-          <option value="closed">Đã đóng</option>
-        </select>
-      </div>
-      <div id="ng-ticket-list" class="ticket-list"></div>
     </section>
   </div>
 
+  <!-- ADMIN & DATABASE BACKUP -->
+  <dialog id="admin-dialog">
+    <div style="display:grid;gap:12px;">
+      <div class="row">
+        <strong>Admin • Database &amp; Backup</strong>
+        <button type="button" class="btn ghost" id="btn-close-admin">Đóng</button>
+      </div>
+      <div class="grid-2">
+        <label>projectId <input id="cfg-project" type="text" /></label>
+        <label>apiKey <input id="cfg-apikey" type="text" placeholder="Để trống nếu dùng LocalStorage" /></label>
+      </div>
+      <div class="row">
+        <button type="button" class="btn" id="btn-save-cfg">Lưu cấu hình</button>
+        <button type="button" class="btn ghost" id="btn-export">Xuất JSON</button>
+        <label class="btn ghost" style="margin:0;cursor:pointer;">
+          Nhập JSON <input type="file" id="file-import" accept="application/json" hidden />
+        </label>
+      </div>
+      <div class="card" style="padding:10px;">
+        <strong>Quản lý Ticket (Admin cục bộ)</strong>
+        <div id="admin-ticket-list" class="pane active"></div>
+      </div>
+    </div>
+  </dialog>
+
   <script>
-    window.NEXGATE_FIREBASE_CONFIG = {
-      projectId: 'nexgate-3e554',
-      authDomain: 'nexgate-3e554.firebaseapp.com',
-      apiKey: '',
-      appId: ''
-    };
-  </script>
-
-  <script type="module">
-    import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-    import {
-      getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut
-    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-    import {
-      getFirestore, doc, getDoc, collection, addDoc, query, where, orderBy, onSnapshot, serverTimestamp
-    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-
-    const app = getApps().length ? getApps()[0] : initializeApp(window.NEXGATE_FIREBASE_CONFIG);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-
-    // Chuyển tab giao diện kiểu V4.1
-    document.querySelectorAll('.tab-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
-        document.querySelectorAll('.tab-pane').forEach((p) => p.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById(`pane-${btn.dataset.tab}`)?.classList.add('active');
-      });
-    });
-
-    // Chip game & tìm kiếm danh mục
-    let activeGame = 'all';
-    const applyCatalogFilter = () => {
-      const qText = (document.getElementById('ng-search')?.value || '').trim().toLowerCase();
-      const cat = document.getElementById('ng-category-filter')?.value || 'all';
-      document.querySelectorAll('#ng-catalog .box-item').forEach((card) => {
-        const matchGame = activeGame === 'all' || card.dataset.game === activeGame;
-        const matchCat = cat === 'all' || card.dataset.cat === cat;
-        const matchText = !qText || card.textContent.toLowerCase().includes(qText);
-        card.style.display = (matchGame && matchCat && matchText) ? 'grid' : 'none';
-      });
-    };
-    document.querySelectorAll('#ng-game-chips .chip').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        document.querySelectorAll('#ng-game-chips .chip').forEach((c) => c.classList.remove('active'));
-        chip.classList.add('active');
-        activeGame = chip.dataset.game;
-        applyCatalogFilter();
-      });
-    });
-    document.getElementById('ng-search')?.addEventListener('input', applyCatalogFilter);
-    document.getElementById('ng-category-filter')?.addEventListener('change', applyCatalogFilter);
-
-    // Nút âm thanh giữ trạng thái
-    let soundOn = true;
-    const soundBtn = document.getElementById('ng-sound-btn');
-    soundBtn.addEventListener('click', () => {
-      soundOn = !soundOn;
-      soundBtn.textContent = soundOn ? '🔊' : '🔇';
-    });
-
-    const authPill = document.getElementById('ng-auth-pill');
-    const authForm = document.getElementById('ng-auth-form');
-    const authMsg = document.getElementById('ng-auth-msg');
-    const logoutBtn = document.getElementById('ng-logout-btn');
-    const profileInfo = document.getElementById('ng-profile-info');
-
-    const ticketForm = document.getElementById('ng-ticket-form');
-    const orderInput = document.getElementById('ng-ticket-order');
-    const submitBtn = document.getElementById('ng-ticket-submit');
-    const feedback = document.getElementById('ng-ticket-feedback');
-    const filterEl = document.getElementById('ng-ticket-filter');
-    const listEl = document.getElementById('ng-ticket-list');
-
-    const COOLDOWN_MS = 30 * 1000;
-    const STATUS_LABEL = {
-      open: 'Đang mở',
-      in_progress: 'Đang xử lý',
-      resolved: 'Đã giải quyết',
-      closed: 'Đã đóng'
+    const STORAGE_KEY = 'nexgate_v41_state_v1';
+    const DEFAULT_STATE = {
+      user: 'admin',
+      loggedIn: true,
+      sound: true,
+      balance: 150000,
+      config: { projectId: 'nexgate-3e554', apiKey: '' },
+      products: [
+        { id: 'P1', game: 'Roblox', cat: 'item', name: 'Gói Robux 800', price: 95000, stock: 12, code: 'RBX-800-OK' },
+        { id: 'P2', game: 'Liên Quân', cat: 'account', name: 'Acc Rank Cao Thủ', price: 120000, stock: 4, code: 'LQ-CT-99' },
+        { id: 'P3', game: 'Genshin', cat: 'item', name: 'Không Nguyệt Chúc Phúc', price: 110000, stock: 8, code: 'GI-WELKIN-01' }
+      ],
+      orders: [
+        { id: 'NG-101', name: 'Gói Robux 800', price: 95000, status: 'Đã giao', code: 'RBX-800-OK' }
+      ],
+      ledger: [
+        { id: 'L1', type: 'INIT', delta: 150000, note: 'Số dư khởi tạo V4.1' }
+      ],
+      tickets: [],
+      lastTicketAt: 0
     };
 
+    const loadState = () => {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        return raw ? { ...DEFAULT_STATE, ...raw, config: { ...DEFAULT_STATE.config, ...(raw.config || {}) } } : structuredClone(DEFAULT_STATE);
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    };
+
+    let state = loadState();
+    const saveState = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+    const beep = (freq = 660) => {
+      if (!state.sound) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        osc.frequency.value = freq;
+        osc.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.08);
+      } catch {}
+    };
+
+    const fmt = (n) => Number(n || 0).toLocaleString('vi-VN') + 'đ';
     const esc = (s = '') => {
       const d = document.createElement('div');
       d.textContent = String(s);
       return d.innerHTML;
     };
 
-    const presetOrder = new URLSearchParams(location.search).get('order');
-    if (presetOrder) orderInput.value = presetOrder.slice(0, 64);
+    let activeGame = 'all';
 
-    document.addEventListener('click', (e) => {
-      const btn = e.target.closest('.ng-claim-btn');
-      if (!btn) return;
-      orderInput.value = btn.dataset.order || '';
-      ticketForm.querySelector('select[name="category"]').value = 'order';
-      document.getElementById('nexgate-tickets').scrollIntoView({ behavior: 'smooth' });
-    });
-
-    const cooldownKey = (uid) => `ng_ticket_last_sent_${uid}`;
-    const getRemainingCooldownSec = (uid) => {
-      if (!uid) return 0;
-      const diff = Date.now() - Number(localStorage.getItem(cooldownKey(uid)) || 0);
-      return diff < COOLDOWN_MS ? Math.ceil((COOLDOWN_MS - diff) / 1000) : 0;
-    };
-
-    let currentUser = null;
-    let unsub = null;
-    let latestDocs = [];
-
-    function renderTickets() {
-      if (!currentUser) {
-        listEl.innerHTML = '<div class="muted">Hãy đăng nhập ở tab Tài khoản để gửi và xem ticket.</div>';
-        return;
-      }
-      const selected = filterEl.value;
-      const rows = selected === 'all'
-        ? latestDocs
-        : latestDocs.filter((d) => (d.data().status || 'open') === selected);
-
-      if (!rows.length) {
-        listEl.innerHTML = '<div class="muted">Không có ticket nào khớp bộ lọc.</div>';
-        return;
-      }
-
-      listEl.innerHTML = rows.map((docSnap) => {
-        const d = docSnap.data();
-        const st = STATUS_LABEL[d.status] || d.status || 'open';
-        const time = d.createdAt?.toDate ? d.createdAt.toDate().toLocaleString('vi-VN') : 'Đang lưu…';
-        return `
-          <article class="ticket-item">
-            <div class="ticket-top">
-              <span>${esc(d.subject)}</span>
-              <span>${esc(st)}</span>
-            </div>
-            <div class="ticket-meta">Mã: ${esc(docSnap.id.slice(0, 8))} · ${esc(d.category)} · ${esc(d.priority)} · ${esc(time)}${d.orderCode ? ` · Đơn: ${esc(d.orderCode)}` : ''}</div>
-            <div class="ticket-body">${esc(d.message)}</div>
-            ${d.reply ? `<div class="ticket-reply"><strong>Phản hồi:</strong> ${esc(d.reply)}</div>` : ''}
-          </article>
-        `;
-      }).join('');
+    function renderHeader() {
+      document.getElementById('auth-pill').textContent = state.loggedIn ? state.user : 'Chưa đăng nhập';
+      document.getElementById('btn-logout').style.display = state.loggedIn ? 'inline-block' : 'none';
+      document.getElementById('balance-pill').textContent = `Số dư: ${fmt(state.balance)}`;
+      document.getElementById('btn-sound').textContent = state.sound ? '🔊' : '🔇';
+      const hasKey = Boolean(state.config.apiKey && state.config.projectId);
+      document.getElementById('cfg-note').textContent = hasKey
+        ? `Đã cấu hình projectId: ${state.config.projectId}`
+        : 'Chưa cấu hình apiKey / projectId.';
     }
 
-    filterEl.addEventListener('change', renderTickets);
-
-    authForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      authMsg.textContent = 'Đang đăng nhập…';
-      try {
-        await signInWithEmailAndPassword(
-          auth,
-          document.getElementById('ng-email').value.trim(),
-          document.getElementById('ng-password').value
-        );
-        authMsg.textContent = '';
-      } catch (err) {
-        authMsg.textContent = `Lỗi: ${err.message}`;
-      }
-    });
-
-    logoutBtn.addEventListener('click', () => signOut(auth));
-
-    onAuthStateChanged(auth, async (user) => {
-      currentUser = user;
-      latestDocs = [];
-      if (unsub) { unsub(); unsub = null; }
-
-      if (!user) {
-        authPill.textContent = 'Chưa đăng nhập';
-        logoutBtn.style.display = 'none';
-        profileInfo.textContent = 'Chưa đăng nhập — mở tab Tài khoản để đăng nhập.';
-        submitBtn.disabled = true;
-        renderTickets();
-        return;
-      }
-
-      authPill.textContent = `UID: ${user.uid.slice(0, 8)}…`;
-      logoutBtn.style.display = 'inline-block';
-      submitBtn.disabled = false;
-
-      try {
-        const snap = await getDoc(doc(db, 'users', user.uid));
-        const bal = snap.exists() ? (snap.data().balance ?? 0) : 0;
-        profileInfo.textContent = `Tài khoản: ${user.email || user.uid} • Số dư (chỉ đọc): ${bal}`;
-      } catch {
-        profileInfo.textContent = `Tài khoản: ${user.email || user.uid} • Số dư: không đọc được`;
-      }
-
-      const q = query(
-        collection(db, 'tickets'),
-        where('userId', '==', user.uid),
-        orderBy('createdAt', 'desc')
+    function renderCatalog() {
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      const cat = document.getElementById('cat-select').value;
+      const list = state.products.filter((p) =>
+        (activeGame === 'all' || p.game === activeGame) &&
+        (cat === 'all' || p.cat === cat) &&
+        (!q || `${p.name} ${p.game}`.toLowerCase().includes(q))
       );
-      unsub = onSnapshot(q, (snap) => {
-        latestDocs = snap.docs;
-        renderTickets();
-      }, (err) => {
-        listEl.innerHTML = `<div class="muted">Lỗi tải ticket: ${esc(err.message)}</div>`;
+      document.getElementById('catalog-list').innerHTML = list.map((p) => `
+        <article class="item">
+          <div class="row"><strong>${esc(p.name)}</strong><span class="pill">${esc(p.game)}</span></div>
+          <div class="row">
+            <span class="muted">Kho: ${p.stock} • ${fmt(p.price)}</span>
+            <button type="button" class="btn" data-buy="${esc(p.id)}" ${p.stock <= 0 ? 'disabled' : ''}>Mua ngay</button>
+          </div>
+        </article>
+      `).join('') || '<p class="muted">Không có sản phẩm phù hợp.</p>';
+    }
+
+    function renderOrders() {
+      document.getElementById('orders-list').innerHTML = state.orders.map((o) => `
+        <article class="item">
+          <div class="row"><strong>#${esc(o.id)} • ${esc(o.name)}</strong><span class="pill">${esc(o.status)}</span></div>
+          <div class="muted">Mã giao: <code>${esc(o.code)}</code> • ${fmt(o.price)}</div>
+          <div class="row">
+            <button type="button" class="btn ghost" data-claim="${esc(o.id)}">Khiếu nại đơn</button>
+            ${o.status === 'Đã giao' ? `<button type="button" class="btn warn" data-refund="${esc(o.id)}">Hủy &amp; hoàn tiền</button>` : ''}
+          </div>
+        </article>
+      `).join('') || '<p class="muted">Chưa có đơn hàng.</p>';
+    }
+
+    function renderLedger() {
+      document.getElementById('ledger-list').innerHTML = state.ledger.map((l) => `
+        <div class="item">
+          <div class="row"><strong>${esc(l.type)}</strong><span class="${l.delta >= 0 ? 'ok' : 'err'}">${l.delta >= 0 ? '+' : ''}${fmt(l.delta)}</span></div>
+          <div class="muted">${esc(l.note)}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderTickets() {
+      const f = document.getElementById('ticket-filter').value;
+      const rows = state.tickets.filter((t) => f === 'all' || t.status === f);
+      document.getElementById('ticket-list').innerHTML = rows.map((t) => `
+        <article class="item">
+          <div class="row"><strong>${esc(t.subject)}</strong><span class="pill">${esc(t.status)}</span></div>
+          <div class="muted">Mã: ${esc(t.id)}${t.orderCode ? ` • Đơn: ${esc(t.orderCode)}` : ''}</div>
+          <div class="note">${esc(t.message)}</div>
+          ${t.reply ? `<div class="reply"><strong>Admin:</strong> ${esc(t.reply)}</div>` : ''}
+        </article>
+      `).join('') || '<p class="muted">Chưa có ticket.</p>';
+
+      document.getElementById('admin-ticket-list').innerHTML = state.tickets.map((t) => `
+        <div class="item" data-tid="${esc(t.id)}">
+          <strong>${esc(t.id)} • ${esc(t.subject)}</strong>
+          <input class="adm-reply" type="text" value="${esc(t.reply || '')}" placeholder="Phản hồi..." />
+          <div class="row">
+            <select class="adm-status" style="width:auto;">
+              <option value="open" ${t.status === 'open' ? 'selected' : ''}>open</option>
+              <option value="resolved" ${t.status === 'resolved' ? 'selected' : ''}>resolved</option>
+            </select>
+            <button type="button" class="btn adm-save">Lưu</button>
+          </div>
+        </div>
+      `).join('') || '<p class="muted">Không có ticket.</p>';
+    }
+
+    function renderAll() { renderHeader(); renderCatalog(); renderOrders(); renderLedger(); renderTickets(); }
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.pane').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(`pane-${btn.dataset.tab}`).classList.add('active');
       });
     });
 
-    ticketForm.addEventListener('submit', async (e) => {
+    document.querySelectorAll('#game-chips .chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('#game-chips .chip').forEach((c) => c.classList.remove('active'));
+        chip.classList.add('active');
+        activeGame = chip.dataset.game;
+        renderCatalog();
+      });
+    });
+    document.getElementById('search-input').addEventListener('input', renderCatalog);
+    document.getElementById('cat-select').addEventListener('change', renderCatalog);
+
+    document.getElementById('btn-sound').addEventListener('click', () => { state.sound = !state.sound; saveState(); renderHeader(); });
+    document.getElementById('btn-logout').addEventListener('click', () => { state.loggedIn = false; saveState(); renderHeader(); });
+    document.getElementById('login-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      if (!currentUser) return;
+      state.user = document.getElementById('login-name').value.trim() || 'user';
+      state.loggedIn = true;
+      saveState(); beep(740); renderHeader();
+    });
 
-      const waitSec = getRemainingCooldownSec(currentUser.uid);
-      if (waitSec > 0) {
-        feedback.textContent = `Vui lòng đợi ${waitSec}s trước khi gửi tiếp.`;
-        return;
+    document.addEventListener('click', (e) => {
+      const buyId = e.target.dataset.buy;
+      if (buyId) {
+        const p = state.products.find((x) => x.id === buyId);
+        if (!p || p.stock <= 0) return;
+        if (state.balance < p.price) return alert('Không đủ số dư.');
+        state.balance -= p.price;
+        p.stock -= 1;
+        const oid = 'NG-' + String(Math.floor(100 + Math.random() * 900));
+        state.orders.unshift({ id: oid, name: p.name, price: p.price, status: 'Đã giao', code: p.code });
+        state.ledger.unshift({ id: 'L' + Date.now(), type: 'BUY', delta: -p.price, note: `Mua ${p.name} (${oid})` });
+        saveState(); beep(880); renderAll();
       }
-
-      const fd = new FormData(ticketForm);
-      const subject = String(fd.get('subject') || '').trim();
-      const message = String(fd.get('message') || '').trim();
-      const orderCode = String(fd.get('orderCode') || '').trim();
-      const category = String(fd.get('category') || 'other');
-      const priority = String(fd.get('priority') || 'normal');
-
-      if (subject.length < 3 || message.length < 10) {
-        feedback.textContent = 'Tiêu đề ≥ 3 ký tự, nội dung ≥ 10 ký tự.';
-        return;
+      const refundId = e.target.dataset.refund;
+      if (refundId) {
+        const o = state.orders.find((x) => x.id === refundId && x.status === 'Đã giao');
+        if (!o) return;
+        o.status = 'Đã hoàn tiền';
+        state.balance += o.price;
+        state.ledger.unshift({ id: 'L' + Date.now(), type: 'REFUND', delta: o.price, note: `Hoàn tiền đơn ${o.id}` });
+        saveState(); beep(520); renderAll();
       }
-
-      submitBtn.disabled = true;
-      feedback.textContent = 'Đang gửi…';
-      try {
-        await addDoc(collection(db, 'tickets'), {
-          userId: currentUser.uid,
-          category,
-          priority,
-          orderCode,
-          subject,
-          message,
-          status: 'open',
-          reply: '',
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp()
-        });
-        localStorage.setItem(cooldownKey(currentUser.uid), String(Date.now()));
-        ticketForm.reset();
-        feedback.textContent = 'Đã gửi ticket.';
-      } catch (err) {
-        feedback.textContent = `Lỗi: ${err.message}`;
-      } finally {
-        submitBtn.disabled = false;
+      const claimId = e.target.dataset.claim;
+      if (claimId) {
+        document.getElementById('ticket-order').value = claimId;
+        document.querySelector('[data-tab="account"]').click();
       }
     });
-  </script>
 
-  <script type="module" src="./app.js"></script>
+    document.getElementById('topup-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const amt = Number(document.getElementById('topup-amount').value);
+      const ref = document.getElementById('topup-ref').value.trim() || 'CARD';
+      state.balance += amt;
+      state.ledger.unshift({ id: 'L' + Date.now(), type: 'TOPUP', delta: amt, note: `Nạp ${ref}` });
+      saveState(); beep(820);
+      document.getElementById('topup-msg').textContent = `Đã cộng ${fmt(amt)}.`;
+      renderAll();
+    });
+
+    document.getElementById('btn-go-ticket').addEventListener('click', () => document.querySelector('[data-tab="account"]').click());
+    document.getElementById('ticket-filter').addEventListener('change', renderTickets);
+
+    document.getElementById('ticket-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const diff = Date.now() - (state.lastTicketAt || 0);
+      if (diff < 30000) {
+        document.getElementById('ticket-msg').textContent = `Đợi ${Math.ceil((30000 - diff) / 1000)}s.`;
+        return;
+      }
+      state.tickets.unshift({
+        id: 'TK-' + String(Math.floor(1000 + Math.random() * 9000)),
+        orderCode: document.getElementById('ticket-order').value.trim(),
+        subject: document.getElementById('ticket-subject').value.trim(),
+        message: document.getElementById('ticket-message').value.trim(),
+        status: 'open',
+        reply: ''
+      });
+      state.lastTicketAt = Date.now();
+      saveState(); e.target.reset();
+      document.getElementById('ticket-msg').textContent = 'Đã gửi ticket.';
+      renderTickets();
+    });
+
+    const dlg = document.getElementById('admin-dialog');
+    document.getElementById('btn-open-admin').addEventListener('click', () => {
+      document.getElementById('cfg-project').value = state.config.projectId || '';
+      document.getElementById('cfg-apikey').value = state.config.apiKey || '';
+      renderTickets();
+      dlg.showModal();
+    });
+    document.getElementById('btn-close-admin').addEventListener('click', () => dlg.close());
+    document.getElementById('btn-save-cfg').addEventListener('click', () => {
+      state.config.projectId = document.getElementById('cfg-project').value.trim();
+      state.config.apiKey = document.getElementById('cfg-apikey').value.trim();
+      saveState(); renderHeader();
+    });
+    document.getElementById('btn-export').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'nexgate-v41-backup.json';
+      a.click();
+    });
+    document.getElementById('file-import').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      state = { ...DEFAULT_STATE, ...JSON.parse(await file.text()) };
+      saveState(); renderAll();
+    });
+    document.getElementById('admin-ticket-list').addEventListener('click', (e) => {
+      if (!e.target.classList.contains('adm-save')) return;
+      const box = e.target.closest('[data-tid]');
+      const t = state.tickets.find((x) => x.id === box.dataset.tid);
+      if (!t) return;
+      t.reply = box.querySelector('.adm-reply').value.trim();
+      t.status = box.querySelector('.adm-status').value;
+      saveState(); renderTickets();
+    });
+
+    window.NEXGATE_FIREBASE_CONFIG = state.config;
+    renderAll();
+  </script>
 </body>
 </html>
