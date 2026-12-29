@@ -4,10 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NexGate Shop — Cửa Hàng Vật Phẩm &amp; Acc Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
     body { font-family: 'Inter', sans-serif; }
     .glass { background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px); }
     @keyframes toastIn {
@@ -16,7 +18,8 @@
     }
     .toast-enter { animation: toastIn 0.22s ease-out forwards; }
   </style>
-  <link rel="stylesheet" href="./tickets.css" />
+  <!-- Đổi sang ./ticket.css nếu file của bạn là số ít -->
+  <link rel="stylesheet" href="./tickets.css?v=4.1.2" />
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
   <div id="toast-container" class="fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-3 sm:px-0"></div>
@@ -48,7 +51,7 @@
           <i data-lucide="shield" class="w-4 h-4"></i> Admin
           <span id="admin-badge" class="hidden px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-500 text-white">0</span>
         </button>
-        <button type="button" id="nav-tickets" data-tab="tickets" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-cyan-300 hover:bg-slate-800 transition">Ticket</button>
+        <button type="button" id="nav-tickets" data-tab="tickets" aria-controls="tab-tickets" aria-expanded="false" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-cyan-300 hover:bg-slate-800 transition">Ticket</button>
       </nav>
 
       <div class="flex items-center gap-2">
@@ -453,7 +456,7 @@
   </div>
 
   <script type="module" src="./app.js?v=4.1.2"></script>
-  <script src="./tickets.js" defer></script>
+  <script src="./tickets.js?v=4.1.2" defer></script>
   <script>
     (() => {
       const ticketBtn = document.getElementById("nav-tickets");
@@ -463,6 +466,7 @@
 
       function setTicketActive(active) {
         ticketPanel.classList.toggle("hidden", !active);
+        ticketBtn.setAttribute("aria-expanded", String(active));
         ticketBtn.classList.toggle("bg-cyan-600", active);
         ticketBtn.classList.toggle("text-white", active);
         ticketBtn.classList.toggle("text-cyan-300", !active);
