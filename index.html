@@ -163,7 +163,6 @@
       <div class="sub" id="cfg-note">Chưa cấu hình apiKey / projectId.</div>
     </header>
 
-    <!-- CỬA HÀNG -->
     <section id="pane-shop" class="pane active">
       <div class="hero">
         <div class="hero-tag">✦ Giao tự động • Nhật ký số dư • Hoàn tiền khi hủy</div>
@@ -189,7 +188,6 @@
       <div id="catalog-list" class="pane active"></div>
     </section>
 
-    <!-- NẠP THẺ -->
     <section id="pane-topup" class="pane">
       <form class="card" id="topup-form">
         <strong>Nạp số dư (mô phỏng LocalStorage v4.1)</strong>
@@ -214,7 +212,6 @@
       </div>
     </section>
 
-    <!-- ĐƠN HÀNG -->
     <section id="pane-orders" class="pane">
       <div class="card">
         <div class="row">
@@ -225,7 +222,6 @@
       </div>
     </section>
 
-    <!-- TÀI KHOẢN & TICKET NỘI BỘ -->
     <section id="pane-account" class="pane">
       <form class="card" id="login-form">
         <strong>Đăng nhập / Đổi hồ sơ</strong>
@@ -261,7 +257,6 @@
     </section>
   </div>
 
-  <!-- ADMIN & DATABASE BACKUP -->
   <dialog id="admin-dialog">
     <div style="display:grid;gap:12px;">
       <div class="row">
@@ -318,242 +313,18 @@
       }
     };
 
-    let state = loadState();
-    const saveState = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-
-    const beep = (freq = 660) => {
-      if (!state.sound) return;
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        osc.frequency.value = freq;
-        osc.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.08);
-      } catch {}
+    window.NexGateStore = {
+      key: STORAGE_KEY,
+      defaults: DEFAULT_STATE,
+      state: loadState(),
+      save() {
+        localStorage.setItem(this.key, JSON.stringify(this.state));
+        window.NEXGATE_FIREBASE_CONFIG = this.state.config;
+      }
     };
-
-    const fmt = (n) => Number(n || 0).toLocaleString('vi-VN') + 'đ';
-    const esc = (s = '') => {
-      const d = document.createElement('div');
-      d.textContent = String(s);
-      return d.innerHTML;
-    };
-
-    let activeGame = 'all';
-
-    function renderHeader() {
-      document.getElementById('auth-pill').textContent = state.loggedIn ? state.user : 'Chưa đăng nhập';
-      document.getElementById('btn-logout').style.display = state.loggedIn ? 'inline-block' : 'none';
-      document.getElementById('balance-pill').textContent = `Số dư: ${fmt(state.balance)}`;
-      document.getElementById('btn-sound').textContent = state.sound ? '🔊' : '🔇';
-      const hasKey = Boolean(state.config.apiKey && state.config.projectId);
-      document.getElementById('cfg-note').textContent = hasKey
-        ? `Đã cấu hình projectId: ${state.config.projectId}`
-        : 'Chưa cấu hình apiKey / projectId.';
-    }
-
-    function renderCatalog() {
-      const q = document.getElementById('search-input').value.trim().toLowerCase();
-      const cat = document.getElementById('cat-select').value;
-      const list = state.products.filter((p) =>
-        (activeGame === 'all' || p.game === activeGame) &&
-        (cat === 'all' || p.cat === cat) &&
-        (!q || `${p.name} ${p.game}`.toLowerCase().includes(q))
-      );
-      document.getElementById('catalog-list').innerHTML = list.map((p) => `
-        <article class="item">
-          <div class="row"><strong>${esc(p.name)}</strong><span class="pill">${esc(p.game)}</span></div>
-          <div class="row">
-            <span class="muted">Kho: ${p.stock} • ${fmt(p.price)}</span>
-            <button type="button" class="btn" data-buy="${esc(p.id)}" ${p.stock <= 0 ? 'disabled' : ''}>Mua ngay</button>
-          </div>
-        </article>
-      `).join('') || '<p class="muted">Không có sản phẩm phù hợp.</p>';
-    }
-
-    function renderOrders() {
-      document.getElementById('orders-list').innerHTML = state.orders.map((o) => `
-        <article class="item">
-          <div class="row"><strong>#${esc(o.id)} • ${esc(o.name)}</strong><span class="pill">${esc(o.status)}</span></div>
-          <div class="muted">Mã giao: <code>${esc(o.code)}</code> • ${fmt(o.price)}</div>
-          <div class="row">
-            <button type="button" class="btn ghost" data-claim="${esc(o.id)}">Khiếu nại đơn</button>
-            ${o.status === 'Đã giao' ? `<button type="button" class="btn warn" data-refund="${esc(o.id)}">Hủy &amp; hoàn tiền</button>` : ''}
-          </div>
-        </article>
-      `).join('') || '<p class="muted">Chưa có đơn hàng.</p>';
-    }
-
-    function renderLedger() {
-      document.getElementById('ledger-list').innerHTML = state.ledger.map((l) => `
-        <div class="item">
-          <div class="row"><strong>${esc(l.type)}</strong><span class="${l.delta >= 0 ? 'ok' : 'err'}">${l.delta >= 0 ? '+' : ''}${fmt(l.delta)}</span></div>
-          <div class="muted">${esc(l.note)}</div>
-        </div>
-      `).join('');
-    }
-
-    function renderTickets() {
-      const f = document.getElementById('ticket-filter').value;
-      const rows = state.tickets.filter((t) => f === 'all' || t.status === f);
-      document.getElementById('ticket-list').innerHTML = rows.map((t) => `
-        <article class="item">
-          <div class="row"><strong>${esc(t.subject)}</strong><span class="pill">${esc(t.status)}</span></div>
-          <div class="muted">Mã: ${esc(t.id)}${t.orderCode ? ` • Đơn: ${esc(t.orderCode)}` : ''}</div>
-          <div class="note">${esc(t.message)}</div>
-          ${t.reply ? `<div class="reply"><strong>Admin:</strong> ${esc(t.reply)}</div>` : ''}
-        </article>
-      `).join('') || '<p class="muted">Chưa có ticket.</p>';
-
-      document.getElementById('admin-ticket-list').innerHTML = state.tickets.map((t) => `
-        <div class="item" data-tid="${esc(t.id)}">
-          <strong>${esc(t.id)} • ${esc(t.subject)}</strong>
-          <input class="adm-reply" type="text" value="${esc(t.reply || '')}" placeholder="Phản hồi..." />
-          <div class="row">
-            <select class="adm-status" style="width:auto;">
-              <option value="open" ${t.status === 'open' ? 'selected' : ''}>open</option>
-              <option value="resolved" ${t.status === 'resolved' ? 'selected' : ''}>resolved</option>
-            </select>
-            <button type="button" class="btn adm-save">Lưu</button>
-          </div>
-        </div>
-      `).join('') || '<p class="muted">Không có ticket.</p>';
-    }
-
-    function renderAll() { renderHeader(); renderCatalog(); renderOrders(); renderLedger(); renderTickets(); }
-
-    document.querySelectorAll('.tab-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
-        document.querySelectorAll('.pane').forEach((p) => p.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById(`pane-${btn.dataset.tab}`).classList.add('active');
-      });
-    });
-
-    document.querySelectorAll('#game-chips .chip').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        document.querySelectorAll('#game-chips .chip').forEach((c) => c.classList.remove('active'));
-        chip.classList.add('active');
-        activeGame = chip.dataset.game;
-        renderCatalog();
-      });
-    });
-    document.getElementById('search-input').addEventListener('input', renderCatalog);
-    document.getElementById('cat-select').addEventListener('change', renderCatalog);
-
-    document.getElementById('btn-sound').addEventListener('click', () => { state.sound = !state.sound; saveState(); renderHeader(); });
-    document.getElementById('btn-logout').addEventListener('click', () => { state.loggedIn = false; saveState(); renderHeader(); });
-    document.getElementById('login-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      state.user = document.getElementById('login-name').value.trim() || 'user';
-      state.loggedIn = true;
-      saveState(); beep(740); renderHeader();
-    });
-
-    document.addEventListener('click', (e) => {
-      const buyId = e.target.dataset.buy;
-      if (buyId) {
-        const p = state.products.find((x) => x.id === buyId);
-        if (!p || p.stock <= 0) return;
-        if (state.balance < p.price) return alert('Không đủ số dư.');
-        state.balance -= p.price;
-        p.stock -= 1;
-        const oid = 'NG-' + String(Math.floor(100 + Math.random() * 900));
-        state.orders.unshift({ id: oid, name: p.name, price: p.price, status: 'Đã giao', code: p.code });
-        state.ledger.unshift({ id: 'L' + Date.now(), type: 'BUY', delta: -p.price, note: `Mua ${p.name} (${oid})` });
-        saveState(); beep(880); renderAll();
-      }
-      const refundId = e.target.dataset.refund;
-      if (refundId) {
-        const o = state.orders.find((x) => x.id === refundId && x.status === 'Đã giao');
-        if (!o) return;
-        o.status = 'Đã hoàn tiền';
-        state.balance += o.price;
-        state.ledger.unshift({ id: 'L' + Date.now(), type: 'REFUND', delta: o.price, note: `Hoàn tiền đơn ${o.id}` });
-        saveState(); beep(520); renderAll();
-      }
-      const claimId = e.target.dataset.claim;
-      if (claimId) {
-        document.getElementById('ticket-order').value = claimId;
-        document.querySelector('[data-tab="account"]').click();
-      }
-    });
-
-    document.getElementById('topup-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const amt = Number(document.getElementById('topup-amount').value);
-      const ref = document.getElementById('topup-ref').value.trim() || 'CARD';
-      state.balance += amt;
-      state.ledger.unshift({ id: 'L' + Date.now(), type: 'TOPUP', delta: amt, note: `Nạp ${ref}` });
-      saveState(); beep(820);
-      document.getElementById('topup-msg').textContent = `Đã cộng ${fmt(amt)}.`;
-      renderAll();
-    });
-
-    document.getElementById('btn-go-ticket').addEventListener('click', () => document.querySelector('[data-tab="account"]').click());
-    document.getElementById('ticket-filter').addEventListener('change', renderTickets);
-
-    document.getElementById('ticket-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const diff = Date.now() - (state.lastTicketAt || 0);
-      if (diff < 30000) {
-        document.getElementById('ticket-msg').textContent = `Đợi ${Math.ceil((30000 - diff) / 1000)}s.`;
-        return;
-      }
-      state.tickets.unshift({
-        id: 'TK-' + String(Math.floor(1000 + Math.random() * 9000)),
-        orderCode: document.getElementById('ticket-order').value.trim(),
-        subject: document.getElementById('ticket-subject').value.trim(),
-        message: document.getElementById('ticket-message').value.trim(),
-        status: 'open',
-        reply: ''
-      });
-      state.lastTicketAt = Date.now();
-      saveState(); e.target.reset();
-      document.getElementById('ticket-msg').textContent = 'Đã gửi ticket.';
-      renderTickets();
-    });
-
-    const dlg = document.getElementById('admin-dialog');
-    document.getElementById('btn-open-admin').addEventListener('click', () => {
-      document.getElementById('cfg-project').value = state.config.projectId || '';
-      document.getElementById('cfg-apikey').value = state.config.apiKey || '';
-      renderTickets();
-      dlg.showModal();
-    });
-    document.getElementById('btn-close-admin').addEventListener('click', () => dlg.close());
-    document.getElementById('btn-save-cfg').addEventListener('click', () => {
-      state.config.projectId = document.getElementById('cfg-project').value.trim();
-      state.config.apiKey = document.getElementById('cfg-apikey').value.trim();
-      saveState(); renderHeader();
-    });
-    document.getElementById('btn-export').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'nexgate-v41-backup.json';
-      a.click();
-    });
-    document.getElementById('file-import').addEventListener('change', async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      state = { ...DEFAULT_STATE, ...JSON.parse(await file.text()) };
-      saveState(); renderAll();
-    });
-    document.getElementById('admin-ticket-list').addEventListener('click', (e) => {
-      if (!e.target.classList.contains('adm-save')) return;
-      const box = e.target.closest('[data-tid]');
-      const t = state.tickets.find((x) => x.id === box.dataset.tid);
-      if (!t) return;
-      t.reply = box.querySelector('.adm-reply').value.trim();
-      t.status = box.querySelector('.adm-status').value;
-      saveState(); renderTickets();
-    });
-
-    window.NEXGATE_FIREBASE_CONFIG = state.config;
-    renderAll();
+    window.NEXGATE_FIREBASE_CONFIG = window.NexGateStore.state.config;
   </script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>
+
