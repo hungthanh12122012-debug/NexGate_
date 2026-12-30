@@ -503,88 +503,214 @@
   </script>
   <script>
     (() => {
-      const STORAGE_KEY = "nexgate_acc_pool_v1";
-      const modal = document.getElementById("acc-delivery-modal");
-      const box = document.getElementById("acc-delivery-box");
+      const POOL_KEY = "nexgate_acc_pool_v1";
+      const LOG_KEY = "nexgate_purchase_log_v1";
+
+      const buyModal = document.getElementById("buy-modal");
+      const buyForm = buyModal?.querySelector("form");
+      const previewEl = document.getElementById("buy-item-preview");
+      const qtyInput = document.getElementById("order-qty");
+      const gameIdInput = document.getElementById("order-game-id");
+      const noteInput = document.getElementById("order-note");
+      const stockHint = document.getElementById("order-stock-hint");
+      const totalEl = document.getElementById("order-total-price");
+      const submitBtn = buyForm?.querySelector('button[type="submit"]');
+
+      const deliveryModal = document.getElementById("acc-delivery-modal");
+      const deliveryBox = document.getElementById("acc-delivery-box");
       const copyBtn = document.getElementById("acc-delivery-copy");
       const closeBtn = document.getElementById("acc-delivery-close");
       const doneBtn = document.getElementById("acc-delivery-done");
-      if (!modal || !box) return;
+
+      if (!buyModal || !buyForm || !deliveryModal || !deliveryBox) return;
+
+      const confirmBanner = document.createElement("div");
+      confirmBanner.id = "acc-confirm-banner";
+      confirmBanner.className = "hidden p-3.5 rounded-xl bg-indigo-500/15 border border-indigo-400/35 text-sm text-indigo-100 leading-relaxed";
+      buyForm.prepend(confirmBanner);
+
+      const logSection = document.createElement("div");
+      logSection.id = "acc-purchase-log-section";
+      logSection.className = "mt-6 space-y-3";
+      logSection.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-lg font-bold text-cyan-300">Nhật ký mua hàng (Acc đã nhận)</h3>
+          <button type="button" id="acc-log-clear" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold">Xóa nhật ký</button>
+        </div>
+        <div id="acc-purchase-log-list" class="space-y-2.5"></div>
+      `;
+      const viewOrders = document.getElementById("view-orders");
+      if (viewOrders) viewOrders.appendChild(logSection);
 
       let lastCredentialsText = "";
+      let isCurrentItemAcc = false;
 
-      function readPool() {
+      function readJson(key, fallback) {
         try {
-          return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+          return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback));
         } catch {
-          return {};
+          return fallback;
         }
       }
 
-      function writePool(pool) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(pool));
+      function writeJson(key, value) {
+        localStorage.setItem(key, JSON.stringify(value));
       }
 
-      function closeDelivery() {
-        modal.classList.add("hidden");
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
       }
 
-      closeBtn?.addEventListener("click", closeDelivery);
-      doneBtn?.addEventListener("click", closeDelivery);
+      function getProductTitle() {
+        const lines = (previewEl?.textContent || "")
+          .split("\n")
+          .map((s) => s.trim())
+          .filter(Boolean);
+        return lines[0] || "Tài khoản game";
+      }
+
+      function getProductKey() {
+        return getProductTitle().toLowerCase();
+      }
+
+      function renderPurchaseLog() {
+        const listEl = document.getElementById("acc-purchase-log-list");
+        if (!listEl) return;
+        const logs = readJson(LOG_KEY, []);
+        if (!logs.length) {
+          listEl.innerHTML = `<div class="p-4 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-400">Chưa có acc nào trong nhật ký mua hàng.</div>`;
+          return;
+        }
+        listEl.innerHTML = logs.map((item) => `
+          <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5 text-sm">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-white">${escapeHtml(item.title)}</span>
+              <span class="text-xs font-bold text-emerald-400">${escapeHtml(item.price)}</span>
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 font-mono text-xs space-y-1">
+              <div>Tên đăng nhập: <span class="text-cyan-300 select-all">${escapeHtml(item.username)}</span></div>
+              <div>Mật khẩu: <span class="text-emerald-300 select-all">${escapeHtml(item.password)}</span></div>
+            </div>
+            <div class="text-[11px] text-slate-400">${escapeHtml(new Date(item.boughtAt).toLocaleString("vi-VN"))}</div>
+          </div>
+        `).join("");
+      }
+
+      function updateBuyModalUI() {
+        const text = previewEl?.textContent || "";
+        isCurrentItemAcc = /acc|tài khoản/i.test(text);
+        const qtyRow = qtyInput?.closest("div");
+        const total = totalEl?.textContent?.trim() || "0đ";
+
+        if (isCurrentItemAcc) {
+          if (qtyRow) qtyRow.classList.add("hidden");
+          if (stockHint) stockHint.classList.add("hidden");
+          if (gameIdInput) {
+            gameIdInput.classList.add("hidden");
+            gameIdInput.removeAttribute("required");
+            if (!gameIdInput.value) gameIdInput.value = "Mua acc tự động";
+          }
+          if (noteInput) noteInput.classList.add("hidden");
+          confirmBanner.classList.remove("hidden");
+          confirmBanner.innerHTML = `Bạn có chắc chắn muốn mua tài khoản này với giá <strong class="text-emerald-300">${escapeHtml(total)}</strong> không? Sau khi xác nhận, hệ thống sẽ hiện ngay <strong>Tên đăng nhập</strong> &amp; <strong>Mật khẩu</strong>.`;
+          if (submitBtn) submitBtn.textContent = "Xác nhận mua acc";
+        } else {
+          if (qtyRow) qtyRow.classList.remove("hidden");
+          if (stockHint) stockHint.classList.remove("hidden");
+          if (gameIdInput) {
+            gameIdInput.classList.remove("hidden");
+            gameIdInput.setAttribute("required", "required");
+            if (gameIdInput.value === "Mua acc tự động") gameIdInput.value = "";
+          }
+          if (noteInput) noteInput.classList.remove("hidden");
+          confirmBanner.classList.add("hidden");
+          if (submitBtn) submitBtn.textContent = "Đặt hàng & trừ số dư";
+        }
+      }
+
+      const observer = new MutationObserver(() => {
+        if (!buyModal.classList.contains("hidden")) updateBuyModalUI();
+      });
+      observer.observe(buyModal, { attributes: true, attributeFilter: ["class"] });
+      if (previewEl) observer.observe(previewEl, { childList: true, subtree: true, characterData: true });
+
+      function showDeliveredAccount(title, price, accObj) {
+        const username = accObj?.username || "Chưa nạp kho acc";
+        const password = accObj?.password || "Liên hệ Admin cấp acc";
+        lastCredentialsText = `Tên đăng nhập: ${username}\nMật khẩu: ${password}`;
+
+        deliveryBox.innerHTML = `
+          <div class="text-xs text-slate-400 mb-1">${escapeHtml(title)} &bull; ${escapeHtml(price)}</div>
+          <div>Tên đăng nhập: <span class="text-cyan-300 select-all">${escapeHtml(username)}</span></div>
+          <div>Mật khẩu: <span class="text-emerald-300 select-all">${escapeHtml(password)}</span></div>
+        `;
+        deliveryModal.classList.remove("hidden");
+
+        const logs = readJson(LOG_KEY, []);
+        logs.unshift({ title, price, username, password, boughtAt: new Date().toISOString() });
+        writeJson(LOG_KEY, logs);
+        renderPurchaseLog();
+      }
+
+      function claimFromPool(key) {
+        const pool = readJson(POOL_KEY, {});
+        const list = Array.isArray(pool[key]) ? pool[key] : Array.isArray(pool.default) ? pool.default : [];
+        const idx = list.findIndex((item) => item && !item.used);
+        if (idx === -1) return null;
+        const acc = list[idx];
+        acc.used = true;
+        acc.deliveredAt = new Date().toISOString();
+        writeJson(POOL_KEY, pool);
+        return acc;
+      }
+
+      buyForm.addEventListener("submit", (event) => {
+        if (!isCurrentItemAcc) return;
+        const title = getProductTitle();
+        const price = totalEl?.textContent?.trim() || "0đ";
+        const ok = window.confirm(`Bạn chắc chắn muốn mua acc này (${price}) không?`);
+        if (!ok) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          return;
+        }
+        const acc = claimFromPool(getProductKey());
+        setTimeout(() => showDeliveredAccount(title, price, acc), 350);
+      }, true);
+
+      closeBtn?.addEventListener("click", () => deliveryModal.classList.add("hidden"));
+      doneBtn?.addEventListener("click", () => deliveryModal.classList.add("hidden"));
       copyBtn?.addEventListener("click", async () => {
         if (!lastCredentialsText) return;
         try {
           await navigator.clipboard.writeText(lastCredentialsText);
-          copyBtn.textContent = "Đã sao chép";
+          copyBtn.textContent = "Đã sao chép!";
           setTimeout(() => { copyBtn.textContent = "Sao chép acc"; }, 1500);
         } catch {}
       });
 
-      window.NexGateAccDelivery = {
-        addAccounts(productId, accounts) {
-          const pool = readPool();
-          pool[productId] = [...(pool[productId] || []), ...accounts];
-          writePool(pool);
-        },
-        claimAndShow(productId, fallbackLabel = "Acc chờ Admin cấp") {
-          const pool = readPool();
-          const list = Array.isArray(pool[productId]) ? pool[productId] : [];
-          const index = list.findIndex((item) => item && !item.used);
+      document.getElementById("acc-log-clear")?.addEventListener("click", () => {
+        writeJson(LOG_KEY, []);
+        renderPurchaseLog();
+      });
 
-          if (index !== -1) {
-            const acc = list[index];
-            acc.used = true;
-            acc.deliveredAt = new Date().toISOString();
-            writePool(pool);
-            lastCredentialsText = `User: ${acc.username} | Pass: ${acc.password}`;
-            box.innerHTML = `
-              <div>User: <span class="text-cyan-300">${acc.username}</span></div>
-              <div>Pass: <span class="text-emerald-300">${acc.password}</span></div>
-              ${acc.note ? `<div class="text-xs text-slate-400">Ghi chú: ${acc.note}</div>` : ""}
-            `;
-          } else {
-            lastCredentialsText = fallbackLabel;
-            box.innerHTML = `<div class="text-amber-300">${fallbackLabel}</div>`;
-          }
-          modal.classList.remove("hidden");
+      window.NexGateAccDelivery = {
+        addAccounts(productKey, accounts) {
+          const pool = readJson(POOL_KEY, {});
+          const key = (productKey || "default").toLowerCase();
+          pool[key] = [...(pool[key] || []), ...accounts];
+          writeJson(POOL_KEY, pool);
+        },
+        getLogs() {
+          return readJson(LOG_KEY, []);
         },
       };
 
-      const buyForm = document.querySelector("#buy-modal form");
-      if (buyForm) {
-        buyForm.addEventListener("submit", (event) => {
-          const previewText = document.getElementById("buy-item-preview")?.textContent || "";
-          const isAccountItem = /acc|tài khoản/i.test(previewText);
-          if (!isAccountItem) return;
-
-          const totalText = document.getElementById("order-total-price")?.textContent?.trim() || "";
-          const ok = window.confirm(`Bạn chắc chắn muốn mua acc này (${totalText}) không?`);
-          if (!ok) {
-            event.preventDefault();
-            event.stopImmediatePropagation();
-          }
-        }, true);
-      }
+      renderPurchaseLog();
     })();
   </script>
 </body>
