@@ -560,23 +560,70 @@ async function handleUpdateProfile(e) {
   showToast('Đã lưu thông tin', '', 'success');
 }
 async function handleChangePassword(e) {
-  e.preventDefault(); const s = getSession(); if (!s) { openAuthModal('login'); return; }
-  const oldPass = document.getElementById('acc-old-pass').value, newPass = document.getElementById('acc-new-pass').value, confirmPass = document.getElementById('acc-confirm-pass').value;
-  if (newPass !== confirmPass) { showToast('Mật khẩu mới không khớp', '', 'error'); return; }
-  if (s.role === 'admin') {
-    if (oldPass !== getAdminPassword()) { showToast('Sai mật khẩu admin hiện tại', '', 'error'); return; }
-    shopSettings = { ...shopSettings, adminPassword: newPass };
-    writeLocal(KEYS.settings, shopSettings);
-    if (cloudEnabled && currentAuthUser) await setDoc(publicDoc('settings', 'shop'), { adminPassword: newPass }, { merge: true });
-    e.target.reset(); showToast('Đã đổi mật khẩu admin', '', 'success');
+  e.preventDefault();
+  const s = getSession();
+  if (!s) { openAuthModal('login'); return; }
+
+  const oldPass = document.getElementById('acc-old-pass').value;
+  const newPass = document.getElementById('acc-new-pass').value;
+  const confirmPass = document.getElementById('acc-confirm-pass').value;
+
+  if (!newPass || newPass.length < 4) {
+    showToast('Mật khẩu mới quá ngắn', 'Tối thiểu 4 ký tự.', 'error');
     return;
   }
+  if (newPass !== confirmPass) {
+    showToast('Mật khẩu mới không khớp', '', 'error');
+    return;
+  }
+
+  if (s.role === 'admin') {
+    if (oldPass !== getAdminPassword()) {
+      showToast('Sai mật khẩu admin hiện tại', '', 'error');
+      return;
+    }
+    const prevSettings = { ...shopSettings };
+    shopSettings = { ...shopSettings, adminPassword: newPass };
+    writeLocal(KEYS.settings, shopSettings);
+
+    if (cloudEnabled && currentAuthUser) {
+      try {
+        await setDoc(publicDoc('settings', 'shop'), { adminPassword: newPass }, { merge: true });
+      } catch (err) {
+        shopSettings = prevSettings;
+        writeLocal(KEYS.settings, shopSettings);
+        showToast('Không lưu được lên Firestore', err?.message || 'Kiểm tra Security Rules cho settings/shop', 'error');
+        return;
+      }
+    }
+    e.target.reset();
+    showToast('Đã đổi mật khẩu admin', '', 'success');
+    return;
+  }
+
   const u = getUserRecord(s.username);
-  if (!u || u.password !== oldPass) { showToast('Sai mật khẩu hiện tại', '', 'error'); return; }
-  u.password = newPass; writeLocal(KEYS.users, usersList);
-  if (cloudEnabled && currentAuthUser) await setDoc(publicDoc('users', s.username.toLowerCase()), { password: newPass }, { merge: true });
-  e.target.reset(); showToast('Đã đổi mật khẩu', '', 'success');
+  if (!u || u.password !== oldPass) {
+    showToast('Sai mật khẩu hiện tại', '', 'error');
+    return;
+  }
+  const prevPass = u.password;
+  u.password = newPass;
+  writeLocal(KEYS.users, usersList);
+
+  if (cloudEnabled && currentAuthUser) {
+    try {
+      await setDoc(publicDoc('users', s.username.toLowerCase()), { password: newPass }, { merge: true });
+    } catch (err) {
+      u.password = prevPass;
+      writeLocal(KEYS.users, usersList);
+      showToast('Không lưu được lên Firestore', err?.message || 'Lỗi ghi users', 'error');
+      return;
+    }
+  }
+  e.target.reset();
+  showToast('Đã đổi mật khẩu', '', 'success');
 }
+
 function renderAccountHistory() {
   const s = getSession(), oW = document.getElementById('acc-orders-history'), tW = document.getElementById('acc-topups-history'), lW = document.getElementById('acc-ledger-history');
   if (!s || !oW || !tW || !lW) return;
