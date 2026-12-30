@@ -163,12 +163,34 @@
       </div>
     </section>
 
-    <section id="view-orders" class="hidden space-y-4">
-      <div class="flex items-center justify-between">
+    <section id="view-orders" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="text-xl font-bold">Đơn hàng của bạn</h2>
         <button type="button" onclick="window.app.clearFinishedOrders()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold">Xóa đơn đã xử lý</button>
       </div>
       <div id="customer-orders-list" class="space-y-3"></div>
+
+      <div id="order-history-section" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg font-bold text-indigo-300">Lịch sử đơn hàng</h3>
+            <p class="text-xs text-slate-400">Tổng hợp đơn hàng từ hệ thống &amp; các giao dịch đã lưu trên trình duyệt.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="order-history-search" type="search" placeholder="Tìm mã đơn, tên vật phẩm..." class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm" />
+            <button type="button" id="order-history-refresh" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold">Làm mới</button>
+          </div>
+        </div>
+
+        <div id="order-history-filters" class="flex flex-wrap gap-1.5">
+          <button type="button" data-order-filter="ALL" class="order-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white">Tất cả</button>
+          <button type="button" data-order-filter="Chờ xử lý" class="order-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-amber-300 hover:bg-slate-700">Chờ xử lý</button>
+          <button type="button" data-order-filter="Hoàn tất" class="order-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-emerald-300 hover:bg-slate-700">Hoàn tất</button>
+          <button type="button" data-order-filter="Đã hủy" class="order-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-rose-300 hover:bg-slate-700">Đã hủy</button>
+        </div>
+
+        <div id="order-history-list" class="space-y-2.5"></div>
+      </div>
     </section>
 
     <section id="view-account" class="hidden space-y-6">
@@ -505,6 +527,7 @@
     (() => {
       const POOL_KEY = "nexgate_acc_pool_v1";
       const LOG_KEY = "nexgate_purchase_log_v1";
+      const ORDER_HISTORY_KEY = "nexgate_order_history_v1";
 
       const buyModal = document.getElementById("buy-modal");
       const buyForm = buyModal?.querySelector("form");
@@ -521,6 +544,11 @@
       const copyBtn = document.getElementById("acc-delivery-copy");
       const closeBtn = document.getElementById("acc-delivery-close");
       const doneBtn = document.getElementById("acc-delivery-done");
+
+      const historyListEl = document.getElementById("order-history-list");
+      const historySearchEl = document.getElementById("order-history-search");
+      const historyRefreshBtn = document.getElementById("order-history-refresh");
+      const historyFilterBtns = Array.from(document.querySelectorAll(".order-filter-btn"));
 
       if (!buyModal || !buyForm || !deliveryModal || !deliveryBox) return;
 
@@ -563,6 +591,7 @@
       let lastCredentialsText = "";
       let isCurrentItemAcc = false;
       let orderSuccessToastSeen = false;
+      let activeOrderFilter = "ALL";
 
       function readJson(key, fallback) {
         try {
@@ -633,6 +662,89 @@
       function hasOrderSuccessToast() {
         const toastText = document.getElementById("toast-container")?.textContent || "";
         return orderSuccessToastSeen || /đặt hàng thành công|mua thành công|hoàn tất/i.test(toastText);
+      }
+
+      function statusBadgeClass(status) {
+        if (/hoàn tất|thành công/i.test(status)) return "bg-emerald-500/15 text-emerald-300 border-emerald-500/30";
+        if (/hủy|lỗi|từ chối/i.test(status)) return "bg-rose-500/15 text-rose-300 border-rose-500/30";
+        return "bg-amber-500/15 text-amber-300 border-amber-500/30";
+      }
+
+      function collectDomOrders() {
+        const container = document.getElementById("customer-orders-list");
+        if (!container) return [];
+        const cards = Array.from(container.children).filter((el) => el.textContent && el.textContent.trim().length > 0);
+        return cards.map((card, i) => {
+          const text = card.textContent.replace(/\s+/g, " ").trim();
+          let status = "Chờ xử lý";
+          if (/hoàn tất/i.test(text)) status = "Hoàn tất";
+          else if (/đã hủy/i.test(text)) status = "Đã hủy";
+          const codeMatch = text.match(/(?:DH|ORD|NX)[-_#]?\w+/i);
+          return {
+            id: codeMatch ? codeMatch[0] : `DOM-${i + 1}`,
+            title: text.slice(0, 120),
+            price: "",
+            status,
+            createdAt: "",
+            source: "Hệ thống",
+          };
+        });
+      }
+
+      function recordOrderHistory(entry) {
+        const list = readJson(ORDER_HISTORY_KEY, []);
+        list.unshift({
+          id: entry.id || `NX-${Date.now().toString().slice(-6)}`,
+          title: entry.title || "Đơn hàng",
+          price: entry.price || "0đ",
+          status: entry.status || "Hoàn tất",
+          createdAt: entry.createdAt || new Date().toISOString(),
+          credential: entry.credential || "",
+          source: entry.source || "Trình duyệt",
+        });
+        writeJson(ORDER_HISTORY_KEY, list.slice(0, 100));
+        renderOrderHistory();
+      }
+
+      function renderOrderHistory() {
+        if (!historyListEl) return;
+        const localOrders = readJson(ORDER_HISTORY_KEY, []);
+        const domOrders = collectDomOrders();
+        const combined = [...localOrders, ...domOrders];
+        const query = (historySearchEl?.value || "").trim().toLowerCase();
+
+        const filtered = combined.filter((item) => {
+          const matchStatus = activeOrderFilter === "ALL" || item.status === activeOrderFilter;
+          const hay = `${item.id} ${item.title} ${item.price} ${item.credential || ""}`.toLowerCase();
+          const matchQuery = !query || hay.includes(query);
+          return matchStatus && matchQuery;
+        });
+
+        if (!filtered.length) {
+          historyListEl.innerHTML = `<div class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-400">Không có đơn hàng nào khớp bộ lọc.</div>`;
+          return;
+        }
+
+        historyListEl.innerHTML = filtered.map((item) => {
+          const timeText = item.createdAt ? new Date(item.createdAt).toLocaleString("vi-VN") : item.source;
+          return `
+            <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-mono font-bold text-cyan-300">${escapeHtml(item.id)}</span>
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${statusBadgeClass(item.status)}">${escapeHtml(item.status)}</span>
+                  <span class="text-[11px] text-slate-500">${escapeHtml(timeText)}</span>
+                </div>
+                <div class="text-sm font-semibold text-white break-words">${escapeHtml(item.title)}</div>
+                ${item.credential ? `<div class="text-xs font-mono text-emerald-300 break-all">${escapeHtml(item.credential)}</div>` : ""}
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                ${item.price ? `<span class="text-sm font-extrabold text-emerald-400">${escapeHtml(item.price)}</span>` : ""}
+                <button type="button" data-copy-order="${escapeHtml(`${item.id} - ${item.title} ${item.credential || ""}`.trim())}" class="order-copy-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold">Sao chép</button>
+              </div>
+            </div>
+          `;
+        }).join("");
       }
 
       function renderPurchaseLog() {
@@ -727,6 +839,11 @@
       const headerBalEl = document.getElementById("header-balance-display");
       if (headerBalEl) observer.observe(headerBalEl, { childList: true, subtree: true, characterData: true });
 
+      const customerOrdersEl = document.getElementById("customer-orders-list");
+      if (customerOrdersEl) {
+        new MutationObserver(() => renderOrderHistory()).observe(customerOrdersEl, { childList: true, subtree: true });
+      }
+
       const toastContainer = document.getElementById("toast-container");
       if (toastContainer) {
         const toastObserver = new MutationObserver(() => {
@@ -759,6 +876,14 @@
         logs.unshift({ title, price, username, password, boughtAt: new Date().toISOString() });
         writeJson(LOG_KEY, logs);
         renderPurchaseLog();
+
+        recordOrderHistory({
+          title,
+          price,
+          status: "Hoàn tất",
+          credential: `${username} / ${password}`,
+          source: "Giao acc tự động",
+        });
       }
 
       function claimFromPool(key) {
@@ -786,10 +911,18 @@
           return;
         }
 
-        if (!isCurrentItemAcc) return;
-
         const title = getProductTitle();
         const price = totalEl?.textContent?.trim() || "0đ";
+
+        if (!isCurrentItemAcc) {
+          setTimeout(() => {
+            if (!hasOrderErrorToast() && (hasOrderSuccessToast() || getCurrentBalance() < balanceBefore)) {
+              recordOrderHistory({ title, price, status: "Chờ xử lý", source: "Đặt vật phẩm" });
+            }
+          }, 500);
+          return;
+        }
+
         const ok = window.confirm(`Bạn chắc chắn muốn mua acc này (${price}) không?`);
         if (!ok) {
           event.preventDefault();
@@ -822,6 +955,34 @@
         }, 250);
       }, true);
 
+      historyFilterBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeOrderFilter = btn.dataset.orderFilter || "ALL";
+          historyFilterBtns.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("bg-indigo-600", active);
+            b.classList.toggle("text-white", active);
+          });
+          renderOrderHistory();
+        });
+      });
+
+      historySearchEl?.addEventListener("input", renderOrderHistory);
+      historyRefreshBtn?.addEventListener("click", renderOrderHistory);
+
+      historyListEl?.addEventListener("click", async (e) => {
+        const btn = e.target.closest(".order-copy-btn");
+        if (!btn) return;
+        const text = btn.dataset.copyOrder || "";
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+          const old = btn.textContent;
+          btn.textContent = "Đã chép";
+          setTimeout(() => { btn.textContent = old; }, 1200);
+        } catch {}
+      });
+
       closeBtn?.addEventListener("click", () => deliveryModal.classList.add("hidden"));
       doneBtn?.addEventListener("click", () => deliveryModal.classList.add("hidden"));
       copyBtn?.addEventListener("click", async () => {
@@ -848,9 +1009,13 @@
         getLogs() {
           return readJson(LOG_KEY, []);
         },
+        getOrderHistory() {
+          return readJson(ORDER_HISTORY_KEY, []);
+        },
       };
 
       renderPurchaseLog();
+      renderOrderHistory();
     })();
   </script>
 </body>
