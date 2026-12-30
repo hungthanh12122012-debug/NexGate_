@@ -17,9 +17,15 @@
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
     .toast-enter { animation: toastIn 0.22s ease-out forwards; }
+    #tab-tickets[hidden] { display: none !important; }
+    #ticket-create-form button[type="submit"]:disabled,
+    .ticket-reply-form button[type="submit"]:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
   </style>
-  <!-- Đổi sang ./ticket.css nếu file của bạn là số ít -->
-  <link rel="stylesheet" href="./tickets.css?v=4.1.2" />
+  <!-- Đã đồng bộ sang ./ticket.css (số ít) -->
+  <link rel="stylesheet" href="./ticket.css?v=4.1.3" />
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
   <div id="toast-container" class="fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-3 sm:px-0"></div>
@@ -492,8 +498,8 @@
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=4.1.2"></script>
-  <script src="./tickets.js?v=4.1.2" defer></script>
+  <script type="module" src="./app.js?v=4.1.3"></script>
+  <script src="./ticket.js?v=4.1.3" defer></script>
   <script>
     (() => {
       const ticketBtn = document.getElementById("nav-tickets");
@@ -502,6 +508,7 @@
       if (!ticketBtn || !ticketPanel) return;
 
       function setTicketActive(active) {
+        ticketPanel.hidden = !active;
         ticketPanel.classList.toggle("hidden", !active);
         ticketBtn.setAttribute("aria-expanded", String(active));
         ticketBtn.classList.toggle("bg-cyan-600", active);
@@ -521,6 +528,23 @@
       document.querySelectorAll('header nav button[id^="nav-"]:not(#nav-tickets)').forEach((btn) => {
         btn.addEventListener("click", () => setTicketActive(false));
       });
+
+      // Đồng bộ nếu app.js gọi switchView mà không đi qua click nav
+      const wrapSwitchView = () => {
+        if (!window.app || typeof window.app.switchView !== "function" || window.app.switchView.__ticketWrapped) return false;
+        const orig = window.app.switchView;
+        const wrapped = function (view) {
+          setTicketActive(view === "tickets");
+          return orig.apply(this, arguments);
+        };
+        wrapped.__ticketWrapped = true;
+        window.app.switchView = wrapped;
+        return true;
+      };
+      if (!wrapSwitchView()) {
+        const t = setInterval(() => { if (wrapSwitchView()) clearInterval(t); }, 100);
+        setTimeout(() => clearInterval(t), 5000);
+      }
     })();
   </script>
   <script>
@@ -962,6 +986,7 @@
             const active = b === btn;
             b.classList.toggle("bg-indigo-600", active);
             b.classList.toggle("text-white", active);
+            b.classList.toggle("bg-slate-800", !active);
           });
           renderOrderHistory();
         });
