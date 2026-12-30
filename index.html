@@ -524,35 +524,45 @@
 
       if (!buyModal || !buyForm || !deliveryModal || !deliveryBox) return;
 
-      const confirmBanner = document.createElement("div");
-      confirmBanner.id = "acc-confirm-banner";
-      confirmBanner.className = "hidden p-3.5 rounded-xl bg-indigo-500/15 border border-indigo-400/35 text-sm text-indigo-100 leading-relaxed";
-      buyForm.prepend(confirmBanner);
+      let confirmBanner = document.getElementById("acc-confirm-banner");
+      if (!confirmBanner) {
+        confirmBanner = document.createElement("div");
+        confirmBanner.id = "acc-confirm-banner";
+        confirmBanner.className = "hidden p-3.5 rounded-xl bg-indigo-500/15 border border-indigo-400/35 text-sm text-indigo-100 leading-relaxed";
+        buyForm.prepend(confirmBanner);
+      }
 
-      const balanceAlert = document.createElement("div");
-      balanceAlert.id = "acc-balance-alert";
-      balanceAlert.className = "hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs text-rose-200 flex items-center justify-between gap-2";
-      balanceAlert.innerHTML = `
-        <span id="acc-balance-alert-text">Không đủ số dư để mua.</span>
-        <button type="button" id="acc-go-topup" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold shrink-0">Nạp thẻ</button>
-      `;
-      if (submitBtn) buyForm.insertBefore(balanceAlert, submitBtn);
+      let balanceAlert = document.getElementById("acc-balance-alert");
+      if (!balanceAlert && submitBtn) {
+        balanceAlert = document.createElement("div");
+        balanceAlert.id = "acc-balance-alert";
+        balanceAlert.className = "hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs text-rose-200 flex items-center justify-between gap-2";
+        balanceAlert.innerHTML = `
+          <span id="acc-balance-alert-text">Không đủ số dư để mua.</span>
+          <button type="button" id="acc-go-topup" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold shrink-0">Nạp thẻ</button>
+        `;
+        buyForm.insertBefore(balanceAlert, submitBtn);
+      }
 
-      const logSection = document.createElement("div");
-      logSection.id = "acc-purchase-log-section";
-      logSection.className = "mt-6 space-y-3";
-      logSection.innerHTML = `
-        <div class="flex items-center justify-between gap-2">
-          <h3 class="text-lg font-bold text-cyan-300">Nhật ký mua hàng (Acc đã nhận)</h3>
-          <button type="button" id="acc-log-clear" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold">Xóa nhật ký</button>
-        </div>
-        <div id="acc-purchase-log-list" class="space-y-2.5"></div>
-      `;
+      let logSection = document.getElementById("acc-purchase-log-section");
       const viewOrders = document.getElementById("view-orders");
-      if (viewOrders) viewOrders.appendChild(logSection);
+      if (!logSection && viewOrders) {
+        logSection = document.createElement("div");
+        logSection.id = "acc-purchase-log-section";
+        logSection.className = "mt-6 space-y-3";
+        logSection.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-lg font-bold text-cyan-300">Nhật ký mua hàng (Acc đã nhận)</h3>
+            <button type="button" id="acc-log-clear" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold">Xóa nhật ký</button>
+          </div>
+          <div id="acc-purchase-log-list" class="space-y-2.5"></div>
+        `;
+        viewOrders.appendChild(logSection);
+      }
 
       let lastCredentialsText = "";
       let isCurrentItemAcc = false;
+      let orderSuccessToastSeen = false;
 
       function readJson(key, fallback) {
         try {
@@ -582,13 +592,13 @@
       }
 
       function getCurrentBalance() {
+        const previewText = previewEl?.textContent || "";
+        const previewMatch = previewText.match(/Số dư:\s*([\d.]+)\s*đ/i);
+        if (previewMatch) return Number(previewMatch[1].replace(/\./g, "")) || 0;
+
         const headerBal = document.getElementById("header-balance-display")?.textContent || "";
         const topupBal = document.getElementById("topup-balance-display")?.textContent || "";
         const accBal = document.getElementById("acc-balance")?.textContent || "";
-        const previewText = previewEl?.textContent || "";
-        const previewMatch = previewText.match(/Số dư:\s*([\d.]+)\s*đ/i);
-
-        if (previewMatch) return Number(previewMatch[1].replace(/\./g, "")) || 0;
         if (/[\d]/.test(headerBal)) return parseVnd(headerBal);
         if (/[\d]/.test(topupBal)) return parseVnd(topupBal);
         if (/[\d]/.test(accBal)) return parseVnd(accBal);
@@ -615,14 +625,14 @@
         return getProductTitle().toLowerCase();
       }
 
-      function showToastError(msg) {
-        const container = document.getElementById("toast-container");
-        if (!container) return;
-        const toast = document.createElement("div");
-        toast.className = "toast-enter pointer-events-auto px-4 py-3 rounded-xl bg-rose-950/95 border border-rose-500/50 text-rose-100 text-xs sm:text-sm font-semibold shadow-xl";
-        toast.textContent = msg;
-        container.appendChild(toast);
-        setTimeout(() => toast.remove(), 3500);
+      function hasOrderErrorToast() {
+        const toastText = document.getElementById("toast-container")?.textContent || "";
+        return /lỗi đặt hàng|số dư không đủ|không đủ số dư|thất bại|hết hàng/i.test(toastText);
+      }
+
+      function hasOrderSuccessToast() {
+        const toastText = document.getElementById("toast-container")?.textContent || "";
+        return orderSuccessToastSeen || /đặt hàng thành công|mua thành công|hoàn tất/i.test(toastText);
       }
 
       function renderPurchaseLog() {
@@ -655,7 +665,7 @@
         const alertText = document.getElementById("acc-balance-alert-text");
 
         if (!enough) {
-          balanceAlert.classList.remove("hidden");
+          balanceAlert?.classList.remove("hidden");
           if (alertText) {
             alertText.textContent = `Số dư hiện tại (${formatVnd(balance)}) không đủ để thanh toán ${formatVnd(total)}.`;
           }
@@ -667,7 +677,7 @@
           return false;
         }
 
-        balanceAlert.classList.add("hidden");
+        balanceAlert?.classList.add("hidden");
         if (submitBtn) {
           submitBtn.disabled = false;
           submitBtn.classList.remove("opacity-50", "cursor-not-allowed");
@@ -717,6 +727,17 @@
       const headerBalEl = document.getElementById("header-balance-display");
       if (headerBalEl) observer.observe(headerBalEl, { childList: true, subtree: true, characterData: true });
 
+      const toastContainer = document.getElementById("toast-container");
+      if (toastContainer) {
+        const toastObserver = new MutationObserver(() => {
+          const t = toastContainer.textContent || "";
+          if (/đặt hàng thành công|mua thành công|hoàn tất/i.test(t) && !/lỗi/i.test(t)) {
+            orderSuccessToastSeen = true;
+          }
+        });
+        toastObserver.observe(toastContainer, { childList: true, subtree: true, characterData: true });
+      }
+
       document.getElementById("acc-go-topup")?.addEventListener("click", () => {
         buyModal.classList.add("hidden");
         window.app?.switchView?.("topup");
@@ -753,14 +774,15 @@
       }
 
       buyForm.addEventListener("submit", (event) => {
-        const balance = getCurrentBalance();
+        const balanceBefore = getCurrentBalance();
         const total = getTotalPrice();
+        orderSuccessToastSeen = false;
 
-        if (balance < total || total <= 0) {
+        if (balanceBefore < total || total <= 0) {
           event.preventDefault();
           event.stopImmediatePropagation();
+          deliveryModal.classList.add("hidden");
           syncBalanceGuard();
-          showToastError(`Số dư (${formatVnd(balance)}) không đủ để mua (${formatVnd(total)}).`);
           return;
         }
 
@@ -774,14 +796,30 @@
           event.stopImmediatePropagation();
           return;
         }
-        const acc = claimFromPool(getProductKey());
-        setTimeout(() => {
-          if (getCurrentBalance() < total) {
-            showToastError("Đặt hàng không thành công do thiếu số dư.");
+
+        let checks = 0;
+        const timer = setInterval(() => {
+          checks += 1;
+          if (hasOrderErrorToast()) {
+            clearInterval(timer);
+            deliveryModal.classList.add("hidden");
+            syncBalanceGuard();
             return;
           }
-          showDeliveredAccount(title, price, acc);
-        }, 350);
+          const balanceAfter = getCurrentBalance();
+          const balanceDecreased = balanceAfter < balanceBefore;
+          if (hasOrderSuccessToast() || (balanceDecreased && buyModal.classList.contains("hidden"))) {
+            clearInterval(timer);
+            const acc = claimFromPool(getProductKey());
+            showDeliveredAccount(title, price, acc);
+            return;
+          }
+          if (checks >= 12) {
+            clearInterval(timer);
+            deliveryModal.classList.add("hidden");
+            syncBalanceGuard();
+          }
+        }, 250);
       }, true);
 
       closeBtn?.addEventListener("click", () => deliveryModal.classList.add("hidden"));
