@@ -2,7 +2,7 @@ import { initializeApp, getApps, deleteApp } from 'https://www.gstatic.com/fireb
 import { getAuth, signInAnonymously, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {
   getFirestore, collection, doc, setDoc, updateDoc, deleteDoc,
-  onSnapshot, runTransaction, writeBatch
+  onSnapshot, runTransaction, writeBatch, query, orderBy
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const SHOP_NAME = 'NexGate Shop';
@@ -63,6 +63,7 @@ const getSession = () => { try { return JSON.parse(localStorage.getItem(KEYS.ses
 const setSession = (s) => s ? localStorage.setItem(KEYS.session, JSON.stringify(s)) : localStorage.removeItem(KEYS.session);
 const getUserRecord = (u) => usersList.find((x) => String(x.username || x.id || '').toLowerCase() === String(u || '').trim().toLowerCase()) || null;
 const getUserBalance = (u) => Math.max(0, Number(getUserRecord(u)?.balance || 0));
+const getAdminPassword = () => String(shopSettings?.adminPassword || '123456');
 
 function applyShopBranding() {
   const name = normalizeGameName(shopSettings?.name) || SHOP_NAME;
@@ -189,6 +190,9 @@ async function initDatabase() {
 
 function startCloudListeners() {
   cleanupListeners();
+  window.nexgateFirestore = { db, modular: { collection, doc, setDoc, query, orderBy, onSnapshot } };
+  window.NexGateTickets?.refresh?.();
+
   unsubs.push(onSnapshot(publicDoc('settings', 'shop'), (snap) => {
     if (snap.exists()) { shopSettings = { ...shopSettings, ...snap.data() }; writeLocal(KEYS.settings, shopSettings); applyShopBranding(); }
   }));
@@ -272,7 +276,7 @@ async function handleAuth(e) {
   e.preventDefault();
   const username = document.getElementById('auth-user').value.trim(), password = document.getElementById('auth-pass').value;
   if (!username || !password) return;
-  if (username.toLowerCase() === OWNER_USER && password === '123456') { setSession({ username: OWNER_USER, role: 'admin' }); closeModal('auth-modal'); updateHeader(); switchView('admin'); return; }
+  if (username.toLowerCase() === OWNER_USER && password === getAdminPassword()) { setSession({ username: OWNER_USER, role: 'admin' }); closeModal('auth-modal'); updateHeader(); switchView('admin'); return; }
   const existing = getUserRecord(username);
   if (authMode === 'register') {
     if (existing) { showToast('Tên đã tồn tại', '', 'error'); return; }
@@ -537,23 +541,38 @@ function renderTopups() {
   w.innerHTML = list.length ? list.map((t) => `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2"><div><div class="font-bold text-sm">${escapeHtml(t.provider)} • ${fmtPrice(t.amount)}</div><div class="text-xs text-slate-400">Seri: ${escapeHtml(t.serial)}</div></div><span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-800 text-slate-200">${escapeHtml(t.status)}</span></div>`).join('') : `<div class="text-center py-8 text-slate-400 bg-slate-900 border border-slate-800 rounded-2xl">Chưa có nạp thẻ.</div>`;
 }
 function renderAccountProfile() {
-  const s = getSession(); if (!s || s.role !== 'customer') return; const u = getUserRecord(s.username) || {};
+  const s = getSession(); if (!s) return; const u = getUserRecord(s.username) || {};
   const setV = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v || ''; };
   setV('acc-username', s.username); setV('acc-email', u.email); setV('acc-phone', u.phone);
 }
 async function handleUpdateProfile(e) {
-  e.preventDefault(); const s = getSession(); if (!s || s.role !== 'customer') return;
+  e.preventDefault(); const s = getSession(); if (!s) { openAuthModal('login'); return; }
   const email = document.getElementById('acc-email').value.trim(), phone = document.getElementById('acc-phone').value.trim();
+  if (s.role === 'admin') {
+    shopSettings = { ...shopSettings, adminEmail: email, adminPhone: phone };
+    writeLocal(KEYS.settings, shopSettings);
+    if (cloudEnabled && currentAuthUser) await setDoc(publicDoc('settings', 'shop'), { adminEmail: email, adminPhone: phone }, { merge: true });
+    showToast('Đã lưu thông tin admin', '', 'success');
+    return;
+  }
   const u = getUserRecord(s.username); if (u) { u.email = email; u.phone = phone; writeLocal(KEYS.users, usersList); }
   if (cloudEnabled && currentAuthUser) await setDoc(publicDoc('users', s.username.toLowerCase()), { email, phone }, { merge: true });
   showToast('Đã lưu thông tin', '', 'success');
 }
 async function handleChangePassword(e) {
-  e.preventDefault(); const s = getSession(); if (!s || s.role !== 'customer') return;
+  e.preventDefault(); const s = getSession(); if (!s) { openAuthModal('login'); return; }
   const oldPass = document.getElementById('acc-old-pass').value, newPass = document.getElementById('acc-new-pass').value, confirmPass = document.getElementById('acc-confirm-pass').value;
+  if (newPass !== confirmPass) { showToast('Mật khẩu mới không khớp', '', 'error'); return; }
+  if (s.role === 'admin') {
+    if (oldPass !== getAdminPassword()) { showToast('Sai mật khẩu admin hiện tại', '', 'error'); return; }
+    shopSettings = { ...shopSettings, adminPassword: newPass };
+    writeLocal(KEYS.settings, shopSettings);
+    if (cloudEnabled && currentAuthUser) await setDoc(publicDoc('settings', 'shop'), { adminPassword: newPass }, { merge: true });
+    e.target.reset(); showToast('Đã đổi mật khẩu admin', '', 'success');
+    return;
+  }
   const u = getUserRecord(s.username);
   if (!u || u.password !== oldPass) { showToast('Sai mật khẩu hiện tại', '', 'error'); return; }
-  if (newPass !== confirmPass) { showToast('Mật khẩu mới không khớp', '', 'error'); return; }
   u.password = newPass; writeLocal(KEYS.users, usersList);
   if (cloudEnabled && currentAuthUser) await setDoc(publicDoc('users', s.username.toLowerCase()), { password: newPass }, { merge: true });
   e.target.reset(); showToast('Đã đổi mật khẩu', '', 'success');
@@ -602,7 +621,17 @@ async function handleAdjustBalance(e) {
   closeModal('balance-modal'); renderAll(); showToast('Đã cập nhật số dư', `${u}: ${fmtPrice(nextBal)}`, 'success');
 }
 
-function saveFirebaseConfigOverride() { const p = JSON.parse(document.getElementById('firebase-config-input').value.trim()); if (!p.apiKey || !p.projectId) throw new Error('Thiếu apiKey hoặc projectId.'); localStorage.setItem(DB_CONFIG_STORAGE_KEY, JSON.stringify(p)); initDatabase(); }
+function saveFirebaseConfigOverride() {
+  try {
+    const p = JSON.parse(document.getElementById('firebase-config-input').value.trim());
+    if (!p.apiKey || !p.projectId) throw new Error('Thiếu apiKey hoặc projectId.');
+    localStorage.setItem(DB_CONFIG_STORAGE_KEY, JSON.stringify(p));
+    initDatabase();
+    showToast('Đã lưu cấu hình Firebase', p.projectId, 'success');
+  } catch (err) {
+    showToast('Config JSON không hợp lệ', err?.message || '', 'error');
+  }
+}
 function clearFirebaseConfigOverride() { localStorage.removeItem(DB_CONFIG_STORAGE_KEY); initDatabase(); }
 const buildBackupPayload = () => JSON.stringify({ app: shopSettings.name || SHOP_NAME, exportedAt: new Date().toISOString(), settings: shopSettings, games: gamesList, products: productsList, orders: ordersList, topups: topupsList, users: usersList, ledger: ledgerList }, null, 2);
 function exportBackupJson() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buildBackupPayload()], { type: 'application/json' })); a.download = `nexgate-backup-${Date.now()}.json`; a.click(); }
@@ -610,26 +639,30 @@ async function copyBackupJson() { await navigator.clipboard?.writeText(buildBack
 function openPasteJsonModal() { document.getElementById('paste-json-textarea').value = buildBackupPayload(); openModal('paste-json-modal'); }
 function copyPasteJsonTextarea() { navigator.clipboard?.writeText(document.getElementById('paste-json-textarea').value); }
 async function applyPastedJson() {
-  const data = JSON.parse(document.getElementById('paste-json-textarea').value);
-  if (data.settings?.name) { shopSettings = data.settings; writeLocal(KEYS.settings, shopSettings); }
-  if (Array.isArray(data.games)) { gamesList = normalizeGamesList(data.games); writeLocal(KEYS.games, gamesList); }
-  if (Array.isArray(data.products)) { productsList = data.products; writeLocal(KEYS.products, productsList); }
-  if (Array.isArray(data.orders)) { ordersList = data.orders; writeLocal(KEYS.orders, ordersList); }
-  if (Array.isArray(data.topups)) { topupsList = data.topups; writeLocal(KEYS.topups, topupsList); }
-  if (Array.isArray(data.users)) { usersList = data.users; writeLocal(KEYS.users, usersList); }
-  if (Array.isArray(data.ledger)) { ledgerList = data.ledger; writeLocal(KEYS.ledger, ledgerList); }
-  if (cloudEnabled && currentAuthUser) {
-    const b = writeBatch(db);
-    b.set(publicDoc('settings', 'shop'), shopSettings, { merge: true });
-    for (const g of gamesList) b.set(publicDoc('games', getGameDocId(g)), { name: g }, { merge: true });
-    for (const p of productsList) if (p.id) b.set(publicDoc('products', p.id), p, { merge: true });
-    for (const o of ordersList) if (o.id) b.set(publicDoc('orders', o.id), o, { merge: true });
-    for (const t of topupsList) if (t.id) b.set(publicDoc('topups', t.id), t, { merge: true });
-    for (const u of usersList) if (u.username) b.set(publicDoc('users', String(u.username).toLowerCase()), u, { merge: true });
-    for (const l of ledgerList.slice(0, 100)) if (l.id) b.set(publicDoc('ledger', l.id), l, { merge: true });
-    await b.commit();
+  try {
+    const data = JSON.parse(document.getElementById('paste-json-textarea').value);
+    if (data.settings?.name) { shopSettings = data.settings; writeLocal(KEYS.settings, shopSettings); }
+    if (Array.isArray(data.games)) { gamesList = normalizeGamesList(data.games); writeLocal(KEYS.games, gamesList); }
+    if (Array.isArray(data.products)) { productsList = data.products; writeLocal(KEYS.products, productsList); }
+    if (Array.isArray(data.orders)) { ordersList = data.orders; writeLocal(KEYS.orders, ordersList); }
+    if (Array.isArray(data.topups)) { topupsList = data.topups; writeLocal(KEYS.topups, topupsList); }
+    if (Array.isArray(data.users)) { usersList = data.users; writeLocal(KEYS.users, usersList); }
+    if (Array.isArray(data.ledger)) { ledgerList = data.ledger; writeLocal(KEYS.ledger, ledgerList); }
+    if (cloudEnabled && currentAuthUser) {
+      const b = writeBatch(db);
+      b.set(publicDoc('settings', 'shop'), shopSettings, { merge: true });
+      for (const g of gamesList) b.set(publicDoc('games', getGameDocId(g)), { name: g }, { merge: true });
+      for (const p of productsList) if (p.id) b.set(publicDoc('products', p.id), p, { merge: true });
+      for (const o of ordersList) if (o.id) b.set(publicDoc('orders', o.id), o, { merge: true });
+      for (const t of topupsList) if (t.id) b.set(publicDoc('topups', t.id), t, { merge: true });
+      for (const u of usersList) if (u.username) b.set(publicDoc('users', String(u.username).toLowerCase()), u, { merge: true });
+      for (const l of ledgerList.slice(0, 100)) if (l.id) b.set(publicDoc('ledger', l.id), l, { merge: true });
+      await b.commit();
+    }
+    closeModal('paste-json-modal'); renderAll(); showToast('Khôi phục thành công', '', 'success');
+  } catch (err) {
+    showToast('JSON khôi phục lỗi', err?.message || '', 'error');
   }
-  closeModal('paste-json-modal'); renderAll(); showToast('Khôi phục thành công', '', 'success');
 }
 async function importBackupJson(e) { const f = e.target.files?.[0]; if (!f) return; document.getElementById('paste-json-textarea').value = await f.text(); await applyPastedJson(); e.target.value = ''; }
 
