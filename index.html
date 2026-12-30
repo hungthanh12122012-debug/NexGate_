@@ -455,6 +455,21 @@
     </div>
   </div>
 
+  <div id="acc-delivery-modal" class="hidden fixed inset-0 z-[70] bg-black/80 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-emerald-300">Giao tài khoản thành công</h3>
+        <button type="button" id="acc-delivery-close" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <p class="text-xs text-slate-400">Hãy đổi mật khẩu ngay sau khi đăng nhập và lưu lại thông tin bên dưới.</p>
+      <div id="acc-delivery-box" class="space-y-2 p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-sm font-mono"></div>
+      <div class="flex gap-2">
+        <button type="button" id="acc-delivery-copy" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-bold">Sao chép acc</button>
+        <button type="button" id="acc-delivery-done" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold">Xong</button>
+      </div>
+    </div>
+  </div>
+
   <script type="module" src="./app.js?v=4.1.2"></script>
   <script src="./tickets.js?v=4.1.2" defer></script>
   <script>
@@ -484,6 +499,92 @@
       document.querySelectorAll('header nav button[id^="nav-"]:not(#nav-tickets)').forEach((btn) => {
         btn.addEventListener("click", () => setTicketActive(false));
       });
+    })();
+  </script>
+  <script>
+    (() => {
+      const STORAGE_KEY = "nexgate_acc_pool_v1";
+      const modal = document.getElementById("acc-delivery-modal");
+      const box = document.getElementById("acc-delivery-box");
+      const copyBtn = document.getElementById("acc-delivery-copy");
+      const closeBtn = document.getElementById("acc-delivery-close");
+      const doneBtn = document.getElementById("acc-delivery-done");
+      if (!modal || !box) return;
+
+      let lastCredentialsText = "";
+
+      function readPool() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        } catch {
+          return {};
+        }
+      }
+
+      function writePool(pool) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(pool));
+      }
+
+      function closeDelivery() {
+        modal.classList.add("hidden");
+      }
+
+      closeBtn?.addEventListener("click", closeDelivery);
+      doneBtn?.addEventListener("click", closeDelivery);
+      copyBtn?.addEventListener("click", async () => {
+        if (!lastCredentialsText) return;
+        try {
+          await navigator.clipboard.writeText(lastCredentialsText);
+          copyBtn.textContent = "Đã sao chép";
+          setTimeout(() => { copyBtn.textContent = "Sao chép acc"; }, 1500);
+        } catch {}
+      });
+
+      window.NexGateAccDelivery = {
+        addAccounts(productId, accounts) {
+          const pool = readPool();
+          pool[productId] = [...(pool[productId] || []), ...accounts];
+          writePool(pool);
+        },
+        claimAndShow(productId, fallbackLabel = "Acc chờ Admin cấp") {
+          const pool = readPool();
+          const list = Array.isArray(pool[productId]) ? pool[productId] : [];
+          const index = list.findIndex((item) => item && !item.used);
+
+          if (index !== -1) {
+            const acc = list[index];
+            acc.used = true;
+            acc.deliveredAt = new Date().toISOString();
+            writePool(pool);
+            lastCredentialsText = `User: ${acc.username} | Pass: ${acc.password}`;
+            box.innerHTML = `
+              <div>User: <span class="text-cyan-300">${acc.username}</span></div>
+              <div>Pass: <span class="text-emerald-300">${acc.password}</span></div>
+              ${acc.note ? `<div class="text-xs text-slate-400">Ghi chú: ${acc.note}</div>` : ""}
+            `;
+          } else {
+            lastCredentialsText = fallbackLabel;
+            box.innerHTML = `<div class="text-amber-300">${fallbackLabel}</div>`;
+          }
+          modal.classList.remove("hidden");
+        },
+      };
+
+      const buyForm = document.querySelector("#buy-modal form");
+      if (buyForm) {
+        buyForm.addEventListener("submit", (event) => {
+          const previewText = document.getElementById("buy-item-preview")?.textContent || "";
+          const isAccountItem = /acc|tài khoản/i.test(previewText);
+          if (!isAccountItem) return;
+
+          const totalText = document.getElementById("order-total-price")?.textContent?.trim() || "";
+          const ok = window.confirm(`Bạn chắc chắn muốn mua acc này (${totalText}) không?`);
+          if (!ok) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+          }
+        }, true);
+      }
     })();
   </script>
 </body>
